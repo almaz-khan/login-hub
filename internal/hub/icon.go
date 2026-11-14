@@ -6,8 +6,9 @@ import (
 	"strings"
 )
 
-// The hub's icon: inline on its own pages (their CSP allows only data: images), and as files for
-// the admin UI's tab and the iPhone home screen.
+// The hub's icon: inline on its own pages (their CSP allows only data: images, so no <link> to a
+// file there: iPhones ask for /apple-touch-icon.png on their own), and as files for the admin UI's
+// tab and home screens.
 
 //go:embed favicon.svg
 var faviconSVG string
@@ -15,10 +16,9 @@ var faviconSVG string
 //go:embed apple-touch-icon.png
 var appleTouchIcon []byte
 
-// iconLinks: the <link>s for a page's <head>
+// iconLinks: the <link> for a page's <head>
 var iconLinks = `<link rel="icon" href="data:image/svg+xml,` +
-	strings.NewReplacer(`"`, `'`, "#", "%23", "\n", "").Replace(faviconSVG) + `">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">`
+	strings.NewReplacer(`"`, `'`, "#", "%23", "\n", "").Replace(faviconSVG) + `">`
 
 func serveIcon(contentType string, blob []byte) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
