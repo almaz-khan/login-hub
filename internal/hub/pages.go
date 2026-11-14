@@ -104,7 +104,7 @@ func layoutClass(class, title, body string) string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔑</text></svg>">
+` + iconLinks + `
 <title>` + title + ` · Sign in</title>
 <style>` + css + `</style>
 </head>

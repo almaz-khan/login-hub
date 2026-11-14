@@ -178,6 +178,10 @@ func (a *Server) route(path, method string) (http.HandlerFunc, string) {
 		methods = m{"GET": a.serveDiscovery, "HEAD": a.serveDiscovery}
 	case "/jwks.json":
 		methods = m{"GET": a.serveJWKS, "HEAD": a.serveJWKS}
+	case "/favicon.svg":
+		methods = m{"GET": serveFavicon, "HEAD": serveFavicon}
+	case "/apple-touch-icon.png":
+		methods = m{"GET": serveAppleTouchIcon, "HEAD": serveAppleTouchIcon}
 	case "/authorize":
 		methods = m{"GET": a.authorize}
 	case "/token":

@@ -891,6 +891,14 @@ func TestDiscoveryAndHeaders(t *testing.T) {
 	if resp := b.get(e.url + "/nope"); resp.StatusCode != http.StatusNotFound {
 		t.Fatal(resp.StatusCode)
 	}
+	for p, ct := range map[string]string{"/favicon.svg": "image/svg+xml", "/apple-touch-icon.png": "image/png"} {
+		if resp := b.get(e.url + p); resp.StatusCode != http.StatusOK || resp.Header.Get("Content-Type") != ct || body(resp) == "" {
+			t.Fatalf("%s → %d %s", p, resp.StatusCode, resp.Header.Get("Content-Type"))
+		}
+	}
+	if page := body(b.get(e.url + "/")); !strings.Contains(page, `rel="icon" href="data:image/svg+xml,<svg`) || strings.Contains(page, "<text") {
+		t.Fatal("pages should carry the drawn icon inline")
+	}
 	req, _ := http.NewRequest(http.MethodHead, e.url+"/authorize", nil)
 	if resp, _ := b.Do(req); resp.StatusCode != http.StatusMethodNotAllowed {
 		t.Fatalf("HEAD /authorize: %d", resp.StatusCode)
