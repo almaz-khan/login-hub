@@ -53,7 +53,7 @@
 			<span class="text-muted-foreground">Optional.</span>
 		</label>
 	</div>
-	<fieldset class="grid gap-3 rounded-[calc(var(--radius)*1.2)] border px-3 pt-2.5 pb-3">
+	<fieldset class="grid gap-3 rounded-lg border px-3 pt-2.5 pb-3">
 		<legend class="px-1 text-[13px] text-secondary-foreground">Sign-in methods</legend>
 		<div class="flex flex-wrap items-center gap-2">
 			{#each methods as m (m)}
@@ -64,7 +64,7 @@
 			{/each}
 		</div>
 	</fieldset>
-	<fieldset class="grid gap-3 rounded-[calc(var(--radius)*1.2)] border px-3 pt-2.5 pb-3">
+	<fieldset class="grid gap-3 rounded-lg border px-3 pt-2.5 pb-3">
 		<legend class="px-1 text-[13px] text-secondary-foreground">Who may open it</legend>
 		<div class="flex flex-wrap items-center gap-2">
 			{#each groups as g (g.name)}

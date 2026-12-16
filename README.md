@@ -266,8 +266,8 @@ npm run ui:add tooltip select                      # shadcn-svelte components, i
 
 `npm run theme` rewrites `src/theme.css` and the font link in `src/app.html`; a theme with web fonts
 loads them from Google Fonts, and the admin's CSP then allows that. Git has the default back. The
-admin's own colours (`--success`, between the `app-tokens` comments in `src/theme.css`) aren't a
-theme's, and `npm run theme` keeps them.
+admin's own colours (`--success`, between the `app-tokens` comments in `src/theme.css`) are mixed
+from the theme's accent, and `npm run theme` keeps them.
 
 The markup is styled with Tailwind's utilities; the controls are shadcn's (`src/lib/components/ui`),
 redrawn as the admin's: Button and Badge with the theme's corners (`default`, `outline`, `destructive`, `link`), Card

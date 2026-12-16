@@ -114,10 +114,10 @@
 	--shadow-2xl: 0px 4px 8px 0px hsl(0 0% 0% / 1.00);
 }
 
-/* app-tokens: the admin's own colours, not a theme's; scripts/theme.mjs keeps them as they are */
+/* app-tokens: the admin's own colours, mixed from the theme's; scripts/theme.mjs keeps them as they are */
 :root {
-	/* done, saved: a secret or a link shown once */
-	--success: #17301f;
-	--success-foreground: #7ee2a8;
+	/* done, saved: a secret or a link shown once; the theme's accent on the card */
+	--success: color-mix(in oklab, var(--accent) 20%, var(--card));
+	--success-foreground: color-mix(in oklab, var(--accent) 40%, var(--foreground));
 }
 /* /app-tokens */

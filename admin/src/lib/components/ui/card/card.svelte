@@ -17,7 +17,7 @@
 	bind:this={ref}
 	data-slot="card"
 	data-size={size}
-	class={cn("group/card grid gap-3.5 rounded-[calc(var(--radius)*1.6)] bg-card p-[18px] text-card-foreground shadow-sm", className)}
+	class={cn("group/card grid gap-3.5 rounded-xl bg-card p-[18px] text-card-foreground shadow-sm", className)}
 	{...restProps}
 >
 	{@render children?.()}
