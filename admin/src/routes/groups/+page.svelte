@@ -14,9 +14,17 @@
 		return s.apps.filter((a) => a.allow.includes(`group:${group}`)).map((a) => a.name);
 	}
 
-	function toggle(group: string, members: string[], key: string, on: boolean) {
+	// A box shows its new state while the save is in flight (as the native checkbox did);
+	// once change() has reloaded, the server's membership shows again, so a failed save
+	// puts the box back.
+	let pending = $state<Record<string, boolean>>({});
+
+	async function toggle(group: string, members: string[], key: string, on: boolean) {
+		const id = `${group}\u0000${key}`;
+		pending[id] = on;
 		const next = on ? [...members, key] : members.filter((m) => m !== key);
-		return change(() => api('PUT', `/groups/${enc(group)}/members`, { members: next }));
+		await change(() => api('PUT', `/groups/${enc(group)}/members`, { members: next }));
+		delete pending[id];
 	}
 
 	async function add(event: SubmitEvent) {
@@ -44,7 +52,10 @@
 					{#each s.people as p (p.key)}
 						<label class="flex items-center gap-2 text-sm leading-normal text-foreground">
 							<Checkbox
-								bind:checked={() => g.members.includes(p.key), (on) => toggle(g.name, g.members, p.key, on)}
+								bind:checked={
+									() => pending[`${g.name}\u0000${p.key}`] ?? g.members.includes(p.key),
+									(on) => toggle(g.name, g.members, p.key, on)
+								}
 								disabled={hub.busy}
 							/>
 							{p.name}
