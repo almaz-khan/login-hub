@@ -45,7 +45,7 @@
 
 <main class="mx-auto grid max-w-[980px] gap-4 px-4 pt-[18px] pb-12">
 	{#if hub.error}
-		<div class="flex flex-wrap items-center justify-between gap-2 rounded-[calc(var(--radius)*1.2)] bg-destructive/15 px-3.5 py-2.5 text-destructive" role="alert">
+		<div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-destructive/15 px-3.5 py-2.5 text-destructive" role="alert">
 			<span>{hub.error}</span>
 			<Button variant="link" onclick={() => (hub.error = '')}>Close</Button>
 		</div>

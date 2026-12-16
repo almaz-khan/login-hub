@@ -108,7 +108,7 @@
 						</div>
 					{/each}
 					{#if links[p.key]}
-						<div class="success grid gap-2 rounded-[calc(var(--radius)*1.2)] bg-success px-3.5 py-2.5 text-success-foreground">
+						<div class="success grid gap-2 rounded-lg bg-success px-3.5 py-2.5 text-success-foreground">
 							<span>Link for {p.name}: works once, for 24 hours.</span>
 							<span class="mono">{links[p.key].link}</span>
 							<Copy text={links[p.key].link} />

@@ -76,7 +76,7 @@
 </script>
 
 {#if secret}
-	<section class="success grid gap-2 rounded-[calc(var(--radius)*1.2)] bg-success px-3.5 py-2.5 text-success-foreground" aria-live="polite">
+	<section class="success grid gap-2 rounded-lg bg-success px-3.5 py-2.5 text-success-foreground" aria-live="polite">
 		<strong>Secret for {secret.app}: shown only now</strong>
 		<span>Put it in the app's variables, next to the others:</span>
 		<span class="mono">OIDC_ISSUER={issuer}<br />OIDC_CLIENT_ID={secret.app}<br />OIDC_CLIENT_SECRET={secret.value}</span>
