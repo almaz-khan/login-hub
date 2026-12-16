@@ -1,0 +1,123 @@
+/*
+ * The app's theme: shadcn's variables, as tweakcn (https://tweakcn.com) makes them.
+ * Theme: walnut-grove
+ * Written by scripts/theme.mjs: run it again with another theme, or edit by hand.
+ */
+:root {
+	--font-sans: Inter, -apple-system, sans-serif;
+	--font-serif: Georgia, serif;
+	--font-mono: JetBrains Mono, monospace;
+	--radius: 0.125rem;
+	--tracking-tighter: calc(var(--tracking-normal) - 0.05em);
+	--tracking-tight: calc(var(--tracking-normal) - 0.025em);
+	--tracking-wide: calc(var(--tracking-normal) + 0.025em);
+	--tracking-wider: calc(var(--tracking-normal) + 0.05em);
+	--tracking-widest: calc(var(--tracking-normal) + 0.1em);
+	--background: oklch(0.9857 0.0015 84.55);
+	--foreground: oklch(0.2649 0.0225 248.69);
+	--card: oklch(1 0 0);
+	--card-foreground: oklch(0.2336 0.0186 248.63);
+	--popover: oklch(1 0 0);
+	--popover-foreground: oklch(0.2336 0.0186 248.63);
+	--primary: oklch(0.483 0.0795 53.42);
+	--primary-foreground: oklch(0.9857 0.0015 84.55);
+	--secondary: oklch(0.3657 0.0208 248.4);
+	--secondary-foreground: oklch(0.9857 0.0015 84.55);
+	--muted: oklch(0.9535 0.0026 247.85);
+	--muted-foreground: oklch(0.5491 0.0226 248.24);
+	--accent: oklch(0.4727 0.0604 157.5);
+	--accent-foreground: oklch(0.9857 0.0015 84.55);
+	--destructive: oklch(0.5181 0.1747 25.76);
+	--destructive-foreground: oklch(1 0 0);
+	--border: oklch(0.8827 0.0067 247.9);
+	--input: oklch(0.9222 0.0044 247.87);
+	--ring: oklch(0.483 0.0795 53.42);
+	--chart-1: oklch(0.483 0.0795 53.42);
+	--chart-2: oklch(0.4727 0.0604 157.5);
+	--chart-3: oklch(0.3657 0.0208 248.4);
+	--chart-4: oklch(0.6391 0.0722 75.22);
+	--chart-5: oklch(0.678 0.0191 248.11);
+	--sidebar: oklch(0.297 0.0158 248.36);
+	--sidebar-foreground: oklch(0.9641 0.0037 84.56);
+	--sidebar-primary: oklch(0.483 0.0795 53.42);
+	--sidebar-primary-foreground: oklch(1 0 0);
+	--sidebar-accent: oklch(0.3657 0.0208 248.4);
+	--sidebar-accent-foreground: oklch(0.9641 0.0037 84.56);
+	--sidebar-border: oklch(0.3367 0.0187 248.38);
+	--sidebar-ring: oklch(0.483 0.0795 53.42);
+	--spacing: 0.25rem;
+	--tracking-normal: -0.01em;
+	--shadow-color: oklch(0 0 0 / 0.1);
+	--shadow-opacity: 0.1;
+	--shadow-blur: 4px;
+	--shadow-spread: 0px;
+	--shadow-offset-x: 0px;
+	--shadow-offset-y: 2px;
+	--shadow-2xs: 0px 2px 4px 0px hsl(0 0% 0% / 0.05);
+	--shadow-xs: 0px 2px 4px 0px hsl(0 0% 0% / 0.05);
+	--shadow-sm: 0px 2px 4px 0px hsl(0 0% 0% / 0.10), 0px 1px 2px -1px hsl(0 0% 0% / 0.10);
+	--shadow: 0px 2px 4px 0px hsl(0 0% 0% / 0.10), 0px 1px 2px -1px hsl(0 0% 0% / 0.10);
+	--shadow-md: 0px 2px 4px 0px hsl(0 0% 0% / 0.10), 0px 2px 4px -1px hsl(0 0% 0% / 0.10);
+	--shadow-lg: 0px 2px 4px 0px hsl(0 0% 0% / 0.10), 0px 4px 6px -1px hsl(0 0% 0% / 0.10);
+	--shadow-xl: 0px 2px 4px 0px hsl(0 0% 0% / 0.10), 0px 8px 10px -1px hsl(0 0% 0% / 0.10);
+	--shadow-2xl: 0px 2px 4px 0px hsl(0 0% 0% / 0.25);
+}
+
+.dark {
+	--background: oklch(0.2127 0.0127 248.43);
+	--foreground: oklch(0.956 0.0029 84.56);
+	--card: oklch(0.2342 0.0149 248.46);
+	--card-foreground: oklch(0.956 0.0029 84.56);
+	--popover: oklch(0.2342 0.0149 248.46);
+	--popover-foreground: oklch(0.956 0.0029 84.56);
+	--primary: oklch(0.582 0.1075 52.7);
+	--primary-foreground: oklch(0.9854 0.001 84.55);
+	--secondary: oklch(0.3671 0.0139 248.21);
+	--secondary-foreground: oklch(0.956 0.0029 84.56);
+	--muted: oklch(0.2961 0.021 248.54);
+	--muted-foreground: oklch(0.7615 0.0139 248.01);
+	--accent: oklch(0.5433 0.0817 156.7);
+	--accent-foreground: oklch(0.9854 0.001 84.55);
+	--destructive: oklch(0.5939 0.1862 24.84);
+	--destructive-foreground: oklch(1 0 0);
+	--border: oklch(0.317 0.0173 248.37);
+	--input: oklch(0.317 0.0173 248.37);
+	--ring: oklch(0.582 0.1075 52.7);
+	--chart-1: oklch(0.582 0.1075 52.7);
+	--chart-2: oklch(0.5433 0.0817 156.7);
+	--chart-3: oklch(0.678 0.0191 248.11);
+	--chart-4: oklch(0.6067 0.0854 74.27);
+	--chart-5: oklch(0.4127 0.0243 248.41);
+	--sidebar: oklch(0.1901 0.0131 248.52);
+	--sidebar-foreground: oklch(0.9222 0.0044 247.87);
+	--sidebar-primary: oklch(0.582 0.1075 52.7);
+	--sidebar-primary-foreground: oklch(1 0 0);
+	--sidebar-accent: oklch(0.2656 0.018 248.51);
+	--sidebar-accent-foreground: oklch(0.9222 0.0044 247.87);
+	--sidebar-border: oklch(0.2552 0.017 248.49);
+	--sidebar-ring: oklch(0.582 0.1075 52.7);
+	--spacing: 0.25rem;
+	--tracking-normal: -0.01em;
+	--shadow-color: oklch(0 0 0 / 0.5);
+	--shadow-opacity: 0.4;
+	--shadow-blur: 8px;
+	--shadow-spread: 0px;
+	--shadow-offset-x: 0px;
+	--shadow-offset-y: 4px;
+	--shadow-2xs: 0px 4px 8px 0px hsl(0 0% 0% / 0.20);
+	--shadow-xs: 0px 4px 8px 0px hsl(0 0% 0% / 0.20);
+	--shadow-sm: 0px 4px 8px 0px hsl(0 0% 0% / 0.40), 0px 1px 2px -1px hsl(0 0% 0% / 0.40);
+	--shadow: 0px 4px 8px 0px hsl(0 0% 0% / 0.40), 0px 1px 2px -1px hsl(0 0% 0% / 0.40);
+	--shadow-md: 0px 4px 8px 0px hsl(0 0% 0% / 0.40), 0px 2px 4px -1px hsl(0 0% 0% / 0.40);
+	--shadow-lg: 0px 4px 8px 0px hsl(0 0% 0% / 0.40), 0px 4px 6px -1px hsl(0 0% 0% / 0.40);
+	--shadow-xl: 0px 4px 8px 0px hsl(0 0% 0% / 0.40), 0px 8px 10px -1px hsl(0 0% 0% / 0.40);
+	--shadow-2xl: 0px 4px 8px 0px hsl(0 0% 0% / 1.00);
+}
+
+/* app-tokens: the admin's own colours, not a theme's; scripts/theme.mjs keeps them as they are */
+:root {
+	/* done, saved: a secret or a link shown once */
+	--success: #17301f;
+	--success-foreground: #7ee2a8;
+}
+/* /app-tokens */

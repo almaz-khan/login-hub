@@ -252,6 +252,28 @@ HUB_URL=http://localhost:8080 npm run dev   # proxies /admin/api to a local hub;
 
 A hub built without `admin/build` serves "The admin UI isn't built" at `/admin`; the image always builds it.
 
+### Admin UI theme
+
+The admin's colours, fonts, corners, shadows and letter spacing are shadcn's CSS variables in
+`admin/src/theme.css`, so a [tweakcn](https://tweakcn.com) theme restyles all of it. The admin is
+dark only (`<html class="dark">`), so it shows a theme's dark colours.
+
+```sh
+cd admin
+npm run theme amethyst-haze                        # a tweakcn theme by name, link or file
+npm run ui:add tooltip select                      # shadcn-svelte components, into src/lib/components/ui
+```
+
+`npm run theme` rewrites `src/theme.css` and the font link in `src/app.html`; a theme with web fonts
+loads them from Google Fonts, and the admin's CSP then allows that. Git has the default back. The
+admin's own colours (`--success`, between the `app-tokens` comments in `src/theme.css`) aren't a
+theme's, and `npm run theme` keeps them.
+
+The markup is styled with Tailwind's utilities; the controls are shadcn's (`src/lib/components/ui`),
+redrawn as the admin's: Button and Badge as pills (`default`, `outline`, `destructive`, `link`), Card
+as the panels, Input, Textarea, NativeSelect, Checkbox and Table. Import components with `#lib`:
+`import { Button } from '#lib/components/ui/button/index.js'`.
+
 ### Browser tests
 
 ```sh

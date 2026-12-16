@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="en">
+<!-- dark only: the theme's dark colours (src/theme.css) hang on .dark -->
+<html lang="en" class="dark">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -8,9 +9,11 @@
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<title>Admin · Sign in</title>
+		<!-- The theme's web fonts, if it has any (scripts/theme.mjs writes them). -->
+		<!-- theme-fonts --><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=JetBrains+Mono:wght@300..800&display=swap" /><!-- /theme-fonts -->
 		%sveltekit.head%
 	</head>
-	<body>
-		<div class="app">%sveltekit.body%</div>
+	<body class="bg-background font-sans text-[15px] leading-normal tracking-normal text-foreground">
+		<div class="contents">%sveltekit.body%</div>
 	</body>
 </html>

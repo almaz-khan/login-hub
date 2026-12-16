@@ -5,9 +5,12 @@ package hub
 // header is made here from the build itself: script-src 'self' plus the hashes of the inline
 // scripts SvelteKit writes into 200.html, and style-src 'self' plus 'unsafe-hashes' for exactly
 // the style attributes the bundle sets (SvelteKit's visually hidden route announcer; the UI's own
-// code sets none). connect-src 'self'; nothing else.
+// code sets none). connect-src 'self'; nothing else, except a theme's web fonts: a theme that
+// has them (admin/scripts/theme.mjs links them in app.html) adds Google Fonts' stylesheet and font
+// origins, only then.
 
 import (
+	"bytes"
 	"io/fs"
 	"mime"
 	"net/http"
@@ -37,6 +40,18 @@ func loadAdminUI() *adminUI {
 		return ui
 	}
 	ui.index = index
+	ui.csp = adminCSP(index, sub)
+	return ui
+}
+
+// Google Fonts: the stylesheet a theme's font link points at, and where its fonts are
+const (
+	fontsCSSOrigin  = "https://fonts.googleapis.com"
+	fontsFileOrigin = "https://fonts.gstatic.com"
+)
+
+// adminCSP: the admin UI's CSP, from its 200.html and its bundle
+func adminCSP(index []byte, sub fs.FS) string {
 	scripts := []string{"'self'"}
 	for _, m := range inlineScript.FindAllSubmatch(index, -1) {
 		scripts = append(scripts, "'"+hash(string(m[1]))+"'")
@@ -59,9 +74,13 @@ func loadAdminUI() *adminUI {
 	if len(styles) > 1 {
 		styles = append(styles[:1], append([]string{"'unsafe-hashes'"}, styles[1:]...)...)
 	}
-	ui.csp = "default-src 'none'; script-src " + strings.Join(scripts, " ") + "; style-src " + strings.Join(styles, " ") +
-		"; connect-src 'self'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
-	return ui
+	fonts := "'self'"
+	if bytes.Contains(index, []byte(`href="`+fontsCSSOrigin+`/`)) {
+		styles = append(styles, fontsCSSOrigin)
+		fonts += " " + fontsFileOrigin
+	}
+	return "default-src 'none'; script-src " + strings.Join(scripts, " ") + "; style-src " + strings.Join(styles, " ") +
+		"; connect-src 'self'; img-src 'self' data:; font-src " + fonts + "; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 }
 
 func (a *Server) adminUI(w http.ResponseWriter, r *http.Request) {

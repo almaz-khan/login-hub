@@ -1,5 +1,9 @@
 <script lang="ts">
 	// An app's settings: name, exact URLs, login methods, who may open it.
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import type { AppDraft, Group, Method, Person } from './types.js';
 	import { methodName } from './format.js';
 
@@ -29,69 +33,55 @@
 </script>
 
 <form
-	class="stack"
+	class="grid gap-3"
 	onsubmit={(e) => {
 		e.preventDefault();
 		onsubmit();
 	}}
 >
 	{@render children?.()}
-	<label>Name<input bind:value={draft.name} required /></label>
-	<div class="grid2">
-		<label>
+	<label class="grid content-start gap-1 text-[13px] text-secondary-foreground">Name<Input bind:value={draft.name} required /></label>
+	<div class="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3">
+		<label class="grid content-start gap-1 text-[13px] text-secondary-foreground">
 			Redirect URLs after sign-in
-			<textarea bind:value={draft.redirects} required placeholder="https://app.almaz.dev/auth/callback"></textarea>
-			<span class="muted">One per line, exactly as the app sends them. https only.</span>
+			<Textarea bind:value={draft.redirects} required placeholder="https://app.almaz.dev/auth/callback" />
+			<span class="text-muted-foreground">One per line, exactly as the app sends them. https only.</span>
 		</label>
-		<label>
+		<label class="grid content-start gap-1 text-[13px] text-secondary-foreground">
 			Return URLs after sign-out
-			<textarea bind:value={draft.logouts} placeholder="https://app.almaz.dev/"></textarea>
-			<span class="muted">Optional.</span>
+			<Textarea bind:value={draft.logouts} placeholder="https://app.almaz.dev/" />
+			<span class="text-muted-foreground">Optional.</span>
 		</label>
 	</div>
-	<fieldset class="stack">
-		<legend>Sign-in methods</legend>
-		<div class="row">
+	<fieldset class="grid gap-3 rounded-[calc(var(--radius)*1.2)] border px-3 pt-2.5 pb-3">
+		<legend class="px-1 text-[13px] text-secondary-foreground">Sign-in methods</legend>
+		<div class="flex flex-wrap items-center gap-2">
 			{#each methods as m (m)}
-				<label class="check">
-					<input type="checkbox" checked={draft.login.includes(m)} onchange={(e) => (draft.login = toggle(draft.login, m, e.currentTarget.checked))} />
+				<label class="flex items-center gap-2 text-sm leading-normal text-foreground">
+					<Checkbox bind:checked={() => draft.login.includes(m), (on) => (draft.login = toggle(draft.login, m, on))} />
 					{methodName[m]}
 				</label>
 			{/each}
 		</div>
 	</fieldset>
-	<fieldset class="stack">
-		<legend>Who may open it</legend>
-		<div class="row">
+	<fieldset class="grid gap-3 rounded-[calc(var(--radius)*1.2)] border px-3 pt-2.5 pb-3">
+		<legend class="px-1 text-[13px] text-secondary-foreground">Who may open it</legend>
+		<div class="flex flex-wrap items-center gap-2">
 			{#each groups as g (g.name)}
-				<label class="check">
-					<input type="checkbox" checked={draft.allow.includes(`group:${g.name}`)} onchange={(e) => (draft.allow = toggle(draft.allow, `group:${g.name}`, e.currentTarget.checked))} />
+				<label class="flex items-center gap-2 text-sm leading-normal text-foreground">
+					<Checkbox bind:checked={() => draft.allow.includes(`group:${g.name}`), (on) => (draft.allow = toggle(draft.allow, `group:${g.name}`, on))} />
 					group <span class="mono">{g.name}</span>
 				</label>
 			{/each}
 		</div>
-		<div class="row">
+		<div class="flex flex-wrap items-center gap-2">
 			{#each people as p (p.key)}
-				<label class="check">
-					<input type="checkbox" checked={draft.allow.includes(p.key)} onchange={(e) => (draft.allow = toggle(draft.allow, p.key, e.currentTarget.checked))} />
+				<label class="flex items-center gap-2 text-sm leading-normal text-foreground">
+					<Checkbox bind:checked={() => draft.allow.includes(p.key), (on) => (draft.allow = toggle(draft.allow, p.key, on))} />
 					{p.name}
 				</label>
 			{/each}
 		</div>
 	</fieldset>
-	<div class="row"><button disabled={busy}>{submit}</button></div>
+	<div class="flex flex-wrap items-center gap-2"><Button type="submit" disabled={busy}>{submit}</Button></div>
 </form>
-
-<style>
-	fieldset {
-		border: 1px solid var(--line);
-		border-radius: 12px;
-		padding: 10px 12px 12px;
-		margin: 0;
-	}
-	legend {
-		font-size: 13px;
-		color: var(--soft);
-		padding: 0 4px;
-	}
-</style>

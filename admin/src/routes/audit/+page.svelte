@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import * as Table from '#lib/components/ui/table/index.js';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
 	import { hub } from '#lib/hub.svelte.js';
@@ -26,20 +29,29 @@
 	onMount(load);
 </script>
 
-<section class="panel">
-	<h1>Audit log</h1>
-	<p class="muted small">Every change: who, when and what. Sign-ins and refusals are in the hub's log on Railway.</p>
-	<div class="scroll">
-		<table>
-			<thead><tr><th>When</th><th>Who</th><th>What</th><th>Details</th></tr></thead>
-			<tbody>
-				{#each entries as a (a.id)}
-					<tr><td>{when(a.at)}</td><td>{a.actor}</td><td>{a.action}</td><td class="mono">{a.detail}</td></tr>
+<Card.Root>
+	<h1 class="text-[26px] leading-[1.15] font-extrabold">Audit log</h1>
+	<p class="text-[13px] text-muted-foreground">Every change: who, when and what. Sign-ins and refusals are in the hub's log on Railway.</p>
+	<Table.Root class="text-sm">
+		<Table.Header>
+			<Table.Row class="hover:bg-transparent">
+				{#each ['When', 'Who', 'What', 'Details'] as h (h)}
+					<Table.Head class="h-auto p-2 align-top font-semibold whitespace-normal text-muted-foreground">{h}</Table.Head>
 				{/each}
-			</tbody>
-		</table>
-	</div>
+			</Table.Row>
+		</Table.Header>
+		<Table.Body>
+			{#each entries as a (a.id)}
+				<Table.Row>
+					<Table.Cell class="align-top whitespace-normal">{when(a.at)}</Table.Cell>
+					<Table.Cell class="align-top whitespace-normal">{a.actor}</Table.Cell>
+					<Table.Cell class="align-top whitespace-normal">{a.action}</Table.Cell>
+					<Table.Cell class="mono align-top whitespace-normal">{a.detail}</Table.Cell>
+				</Table.Row>
+			{/each}
+		</Table.Body>
+	</Table.Root>
 	{#if more}
-		<div><button class="ghost" onclick={load} disabled={loading}>More</button></div>
+		<div><Button variant="outline" onclick={load} disabled={loading}>More</Button></div>
 	{/if}
-</section>
+</Card.Root>

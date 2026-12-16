@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.js';
+
 	let { text, label = 'Copy' }: { text: string; label?: string } = $props();
 	let done = $state(false);
 
@@ -13,4 +15,4 @@
 	}
 </script>
 
-<div><button class="ghost" type="button" onclick={copy}>{done ? 'Copied' : label}</button></div>
+<div><Button variant="outline" onclick={copy}>{done ? 'Copied' : label}</Button></div>

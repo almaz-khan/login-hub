@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.js';
 	import '../app.css';
 	import { onMount } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
@@ -20,65 +21,38 @@
 	afterNavigate(() => (hub.error = ''));
 </script>
 
-<header>
-	<div class="spread">
-		<div class="row">
+<header class="sticky top-0 z-[1] grid gap-2.5 border-b bg-background px-4 pt-3.5">
+	<div class="flex flex-wrap items-center justify-between gap-2">
+		<div class="flex flex-wrap items-center gap-2">
 			<strong>Admin</strong>
-			{#if hub.state}<span class="muted small">signed in as {hub.state.me}</span>{/if}
+			{#if hub.state}<span class="text-[13px] text-muted-foreground">signed in as {hub.state.me}</span>{/if}
 		</div>
-		<div class="row small">
-			<a href="/admin/backup" download>Download a database backup</a>
-			<a href="/">Hub</a>
+		<div class="flex flex-wrap items-center gap-2 text-[13px]">
+			<a class="text-primary underline" href="/admin/backup" download>Download a database backup</a>
+			<a class="text-primary underline" href="/">Hub</a>
 		</div>
 	</div>
-	<nav class="row" aria-label="Sections">
+	<nav class="flex flex-wrap items-center gap-2" aria-label="Sections">
 		{#each tabs as tab (tab.href)}
-			<a href={tab.href} aria-current={page.url.pathname === tab.href ? 'page' : undefined}>{tab.label}</a>
+			<a
+				class="mr-3 border-b-2 border-transparent px-1 pt-2 pb-2.5 text-muted-foreground aria-[current=page]:border-primary aria-[current=page]:text-foreground"
+				href={tab.href}
+				aria-current={page.url.pathname === tab.href ? 'page' : undefined}>{tab.label}</a
+			>
 		{/each}
 	</nav>
 </header>
 
-<main>
+<main class="mx-auto grid max-w-[980px] gap-4 px-4 pt-[18px] pb-12">
 	{#if hub.error}
-		<div class="banner spread" role="alert">
+		<div class="flex flex-wrap items-center justify-between gap-2 rounded-[calc(var(--radius)*1.2)] bg-destructive/15 px-3.5 py-2.5 text-destructive" role="alert">
 			<span>{hub.error}</span>
-			<button class="link" onclick={() => (hub.error = '')}>Close</button>
+			<Button variant="link" onclick={() => (hub.error = '')}>Close</Button>
 		</div>
 	{/if}
 	{#if hub.state}
 		{@render children()}
 	{:else if !hub.error}
-		<p class="muted">Loading…</p>
+		<p class="text-muted-foreground">Loading…</p>
 	{/if}
 </main>
-
-<style>
-	header {
-		position: sticky;
-		top: 0;
-		z-index: 1;
-		display: grid;
-		gap: 10px;
-		padding: 14px 16px 0;
-		background: var(--bg);
-		border-bottom: 1px solid var(--line);
-	}
-	nav a {
-		padding: 8px 4px 10px;
-		margin-right: 12px;
-		color: var(--muted);
-		text-decoration: none;
-		border-bottom: 2px solid transparent;
-	}
-	nav a[aria-current='page'] {
-		color: var(--text);
-		border-bottom-color: var(--accent);
-	}
-	main {
-		max-width: 980px;
-		margin: 0 auto;
-		padding: 18px 16px 48px;
-		display: grid;
-		gap: 16px;
-	}
-</style>

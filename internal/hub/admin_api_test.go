@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"testing/fstest"
 
 	"hub/internal/store"
 )
@@ -300,5 +301,23 @@ func TestAdminUIServing(t *testing.T) {
 	// deep links get the app too, and assets are served
 	if resp := admin.get(e.url + "/admin/people"); resp.StatusCode != http.StatusOK || !strings.Contains(resp.Header.Get("Content-Type"), "text/html") {
 		t.Fatalf("deep link: %d", resp.StatusCode)
+	}
+}
+
+func TestAdminCSPFromABuild(t *testing.T) {
+	index := []byte("<!doctype html><body><div><script>\n\t\t\t\tstart();\n\t\t\t</script></div></body>")
+	files := fstest.MapFS{"_app/immutable/a.js": {Data: []byte(`x='<div style="position: absolute; top: 0">'`)}}
+	csp := adminCSP(index, files)
+	if !strings.Contains(csp, "'"+hash("\n\t\t\t\tstart();\n\t\t\t")+"'") || !strings.Contains(csp, "'unsafe-hashes' '"+hash("position: absolute; top: 0")+"'") {
+		t.Errorf("hashes: %s", csp)
+	}
+	if strings.Contains(csp, "fonts.g") || !strings.Contains(csp, "font-src 'self';") {
+		t.Errorf("Google Fonts allowed without a theme that links them: %s", csp)
+	}
+	// a theme with web fonts: its stylesheet and the fonts it loads
+	index = append(index, `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&display=swap" />`...)
+	csp = adminCSP(index, files)
+	if !strings.Contains(csp, " https://fonts.googleapis.com;") || !strings.Contains(csp, "font-src 'self' https://fonts.gstatic.com;") {
+		t.Errorf("a theme's fonts: %s", csp)
 	}
 }
