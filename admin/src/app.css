@@ -1,224 +1,99 @@
-:root {
-	color-scheme: dark;
-	--bg: #141118;
-	--panel: #1d1922;
-	--line: #322c39;
-	--line-strong: #4a4352;
-	--text: #f5f1fb;
-	--muted: #a59eb2;
-	--soft: #d9d3e3;
-	--accent: #d6f23c;
-	--danger: #ff7a8a;
-	--ok: #7ee2a8;
+/* The admin's styles: Tailwind, shadcn's components and the theme. Imported once, by the root layout. */
+
+/*
+ * The colours, fonts, corners and shadows are the theme's (src/theme.css, shadcn's variables as
+ * tweakcn makes them: `npm run theme <tweakcn link>` puts another on). The admin is dark only:
+ * <html> always has .dark (src/app.html). The markup is styled with Tailwind's utilities; below
+ * are only what a utility can't say: the theme's names for them, and the base every element gets.
+ */
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn-svelte/tailwind.css';
+@import './theme.css';
+
+/* the page itself (src/app.html) uses utilities too */
+@source './app.html';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-destructive-foreground: var(--destructive-foreground);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+	--color-chart-1: var(--chart-1);
+	--color-chart-2: var(--chart-2);
+	--color-chart-3: var(--chart-3);
+	--color-chart-4: var(--chart-4);
+	--color-chart-5: var(--chart-5);
+	--color-success: var(--success);
+	--color-success-foreground: var(--success-foreground);
+	--color-sidebar: var(--sidebar);
+	--color-sidebar-foreground: var(--sidebar-foreground);
+	--color-sidebar-primary: var(--sidebar-primary);
+	--color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+	--color-sidebar-accent: var(--sidebar-accent);
+	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+	--color-sidebar-border: var(--sidebar-border);
+	--color-sidebar-ring: var(--sidebar-ring);
+	--font-sans: var(--font-sans);
+	--font-serif: var(--font-serif);
+	--font-mono: var(--font-mono);
+	--radius-sm: calc(var(--radius) * 0.6);
+	--radius-md: calc(var(--radius) * 0.8);
+	--radius-lg: var(--radius);
+	--radius-xl: calc(var(--radius) * 1.4);
+	--radius-2xl: calc(var(--radius) * 1.8);
+	--radius-3xl: calc(var(--radius) * 2.2);
+	--radius-4xl: calc(var(--radius) * 2.6);
+	/* a pill: any height's rounded ends, and square under a radius of 0 */
+	--radius-pill: calc(var(--radius) * 100);
+	--shadow-2xs: var(--shadow-2xs);
+	--shadow-xs: var(--shadow-xs);
+	--shadow-sm: var(--shadow-sm);
+	--shadow: var(--shadow);
+	--shadow-md: var(--shadow-md);
+	--shadow-lg: var(--shadow-lg);
+	--shadow-xl: var(--shadow-xl);
+	--shadow-2xl: var(--shadow-2xl);
+	--tracking-tighter: calc(var(--tracking-normal) - 0.05em);
+	--tracking-tight: calc(var(--tracking-normal) - 0.025em);
+	--tracking-normal: var(--tracking-normal);
+	--tracking-wide: calc(var(--tracking-normal) + 0.025em);
+	--tracking-wider: calc(var(--tracking-normal) + 0.05em);
+	--tracking-widest: calc(var(--tracking-normal) + 0.1em);
 }
-* {
-	box-sizing: border-box;
-}
-body {
-	margin: 0;
-	background: var(--bg);
-	color: var(--text);
-	font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-}
-.app {
-	display: contents;
-}
-a {
-	color: var(--accent);
-}
-h1,
-h2,
-h3 {
-	margin: 0;
-	line-height: 1.15;
-}
-h1 {
-	font-size: 26px;
-	font-weight: 800;
-}
-h2 {
-	font-size: 18px;
-}
-h3 {
-	font-size: 15px;
-}
-p {
-	margin: 0;
-}
-.muted {
-	color: var(--muted);
-}
-.small {
-	font-size: 13px;
-}
-.mono {
-	font: 13px/1.4 ui-monospace, Menlo, monospace;
+
+/* text in the mono face, that breaks anywhere (ids, URLs, secrets); also the browser tests' hook */
+@utility mono {
+	font: 13px/1.4 var(--font-mono);
 	word-break: break-all;
 }
-button,
-input,
-select,
-textarea {
-	font: inherit;
-	color: inherit;
-}
-button {
-	cursor: pointer;
-	border: 0;
-	border-radius: 999px;
-	padding: 8px 16px;
-	font-weight: 600;
-	background: var(--accent);
-	color: var(--bg);
-}
-button.ghost {
-	background: transparent;
-	color: var(--text);
-	box-shadow: inset 0 0 0 1px var(--line-strong);
-}
-button.danger {
-	background: transparent;
-	color: var(--danger);
-	box-shadow: inset 0 0 0 1px var(--danger);
-}
-button.link {
-	background: none;
-	padding: 0;
-	color: var(--accent);
-	font-weight: 500;
-	text-decoration: underline;
-}
-button:disabled {
-	opacity: 0.55;
-	cursor: progress;
-}
-button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
-	outline: 3px solid var(--text);
-	outline-offset: 2px;
-}
-input,
-select,
-textarea {
-	width: 100%;
-	padding: 9px 12px;
-	border-radius: 10px;
-	border: 1px solid var(--line-strong);
-	background: var(--bg);
-}
-textarea {
-	min-height: 70px;
-	resize: vertical;
-	font: 13px/1.5 ui-monospace, Menlo, monospace;
-}
-label {
-	display: grid;
-	align-content: start;
-	gap: 4px;
-	font-size: 13px;
-	color: var(--soft);
-}
-label.check {
-	display: flex;
-	gap: 8px;
-	align-items: center;
-	font-size: 14px;
-	color: var(--text);
-}
-label.check input {
-	width: auto;
-}
-.panel {
-	background: var(--panel);
-	border-radius: 16px;
-	padding: 18px;
-	display: grid;
-	gap: 14px;
-}
-.stack {
-	display: grid;
-	gap: 12px;
-}
-.row {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px;
-	align-items: center;
-}
-.spread {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px;
-	align-items: center;
-	justify-content: space-between;
-}
-.grid2 {
-	display: grid;
-	gap: 12px;
-	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-}
-.chips {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 6px;
-}
-.chip {
-	font-size: 12px;
-	padding: 2px 10px;
-	border-radius: 999px;
-	background: var(--bg);
-	box-shadow: inset 0 0 0 1px var(--line-strong);
-	color: var(--soft);
-}
-.chip.on {
-	box-shadow: inset 0 0 0 1px var(--accent);
-	color: var(--accent);
-}
-.list {
-	display: grid;
-	gap: 0;
-}
-.list > * {
-	padding: 10px 0;
-	border-top: 1px solid var(--line);
-}
-.list > *:first-child {
-	border-top: 0;
-}
-.banner {
-	padding: 10px 14px;
-	margin: 0;
-	border-radius: 12px;
-	background: #3a1d24;
-	color: var(--danger);
-}
-.success {
-	padding: 10px 14px;
-	border-radius: 12px;
-	background: #17301f;
-	color: var(--ok);
-	display: grid;
-	gap: 8px;
-}
-.scroll {
-	overflow-x: auto;
-}
-table {
-	width: 100%;
-	border-collapse: collapse;
-	font-size: 14px;
-}
-th,
-td {
-	text-align: left;
-	vertical-align: top;
-	padding: 8px;
-	border-top: 1px solid var(--line);
-}
-th {
-	color: var(--muted);
-	font-weight: 600;
+
+@layer base {
+	/* shadcn's base, and the admin's focus ring: 3px of the theme's ring, set off by 2px */
+	* {
+		@apply border-border outline-ring;
+	}
+	:focus-visible {
+		@apply outline-3 outline-offset-2 outline-solid;
+	}
+	:root {
+		color-scheme: dark;
+	}
 }

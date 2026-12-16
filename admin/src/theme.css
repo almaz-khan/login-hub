@@ -1,0 +1,96 @@
+/*
+ * The app's theme: shadcn's variables, as tweakcn (https://tweakcn.com) makes them.
+ * Theme: login-hub (the admin's own look: dark violet greys, lime). The admin is dark only, so
+ * the light colours are the dark ones.
+ * Written by scripts/theme.mjs: run it again with another theme, or edit by hand.
+ */
+:root {
+	--font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+	--font-serif: ui-serif, Georgia, serif;
+	--font-mono: ui-monospace, Menlo, monospace;
+	--radius: 0.625rem;
+	--background: #141118;
+	--foreground: #f5f1fb;
+	--card: #1d1922;
+	--card-foreground: #f5f1fb;
+	--popover: #1d1922;
+	--popover-foreground: #f5f1fb;
+	--primary: #d6f23c;
+	--primary-foreground: #141118;
+	--secondary: #322c39;
+	--secondary-foreground: #d9d3e3;
+	--muted: #322c39;
+	--muted-foreground: #a59eb2;
+	--accent: #322c39;
+	--accent-foreground: #f5f1fb;
+	--destructive: #ff7a8a;
+	--destructive-foreground: #141118;
+	--border: #322c39;
+	--input: #4a4352;
+	--ring: #f5f1fb;
+	--chart-1: #d6f23c;
+	--chart-2: #7ee2a8;
+	--chart-3: #ff7a8a;
+	--chart-4: #a59eb2;
+	--chart-5: #d9d3e3;
+	--sidebar: #1d1922;
+	--sidebar-foreground: #f5f1fb;
+	--sidebar-primary: #d6f23c;
+	--sidebar-primary-foreground: #141118;
+	--sidebar-accent: #322c39;
+	--sidebar-accent-foreground: #f5f1fb;
+	--sidebar-border: #322c39;
+	--sidebar-ring: #f5f1fb;
+	--shadow-2xs: 0 0 #0000;
+	--shadow-xs: 0 0 #0000;
+	--shadow-sm: 0 0 #0000;
+	--shadow: 0 0 #0000;
+	--shadow-md: 0 0 #0000;
+	--shadow-lg: 0 0 #0000;
+	--shadow-xl: 0 0 #0000;
+	--shadow-2xl: 0 0 #0000;
+	--tracking-normal: 0em;
+}
+
+.dark {
+	--background: #141118;
+	--foreground: #f5f1fb;
+	--card: #1d1922;
+	--card-foreground: #f5f1fb;
+	--popover: #1d1922;
+	--popover-foreground: #f5f1fb;
+	--primary: #d6f23c;
+	--primary-foreground: #141118;
+	--secondary: #322c39;
+	--secondary-foreground: #d9d3e3;
+	--muted: #322c39;
+	--muted-foreground: #a59eb2;
+	--accent: #322c39;
+	--accent-foreground: #f5f1fb;
+	--destructive: #ff7a8a;
+	--destructive-foreground: #141118;
+	--border: #322c39;
+	--input: #4a4352;
+	--ring: #f5f1fb;
+	--chart-1: #d6f23c;
+	--chart-2: #7ee2a8;
+	--chart-3: #ff7a8a;
+	--chart-4: #a59eb2;
+	--chart-5: #d9d3e3;
+	--sidebar: #1d1922;
+	--sidebar-foreground: #f5f1fb;
+	--sidebar-primary: #d6f23c;
+	--sidebar-primary-foreground: #141118;
+	--sidebar-accent: #322c39;
+	--sidebar-accent-foreground: #f5f1fb;
+	--sidebar-border: #322c39;
+	--sidebar-ring: #f5f1fb;
+}
+
+/* app-tokens: the admin's own colours, not a theme's; scripts/theme.mjs keeps them as they are */
+:root {
+	/* done, saved: a secret or a link shown once */
+	--success: #17301f;
+	--success-foreground: #7ee2a8;
+}
+/* /app-tokens */

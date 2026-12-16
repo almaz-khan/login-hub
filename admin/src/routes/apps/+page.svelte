@@ -1,4 +1,8 @@
 <script lang="ts">
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
 	import { api, enc } from '#lib/api.js';
 	import { change, hub } from '#lib/hub.svelte.js';
 	import { date, methodName } from '#lib/format.js';
@@ -72,48 +76,48 @@
 </script>
 
 {#if secret}
-	<section class="success" aria-live="polite">
+	<section class="success grid gap-2 rounded-[calc(var(--radius)*1.2)] bg-success px-3.5 py-2.5 text-success-foreground" aria-live="polite">
 		<strong>Secret for {secret.app}: shown only now</strong>
 		<span>Put it in the app's variables, next to the others:</span>
 		<span class="mono">OIDC_ISSUER={issuer}<br />OIDC_CLIENT_ID={secret.app}<br />OIDC_CLIENT_SECRET={secret.value}</span>
-		<div class="row">
+		<div class="flex flex-wrap items-center gap-2">
 			<Copy text={secret.value} label="Copy the secret" />
-			<button class="ghost" onclick={() => (secret = null)}>Saved it, hide</button>
+			<Button variant="outline" onclick={() => (secret = null)}>Saved it, hide</Button>
 		</div>
 	</section>
 {/if}
 
-<section class="panel">
-	<h1>Apps</h1>
-	<div class="list">
+<Card.Root>
+	<h1 class="text-[26px] leading-[1.15] font-extrabold">Apps</h1>
+	<div class="grid divide-y *:py-2.5">
 		{#each s.apps as a (a.id)}
-			<article class="stack" aria-label={a.name}>
+			<article class="grid gap-3" aria-label={a.name}>
 				{#if editing === a.id}
 					<AppForm bind:draft people={s.people} groups={s.groups} busy={hub.busy} submit="Save" onsubmit={() => save(a.id)}>
-						<div class="spread">
-							<h2>{a.name} <span class="muted mono small">{a.id}</span></h2>
-							<button type="button" class="ghost" onclick={() => (editing = null)}>Cancel</button>
+						<div class="flex flex-wrap items-center justify-between gap-2">
+							<h2 class="text-lg leading-[1.15] font-bold">{a.name} <span class="mono text-muted-foreground">{a.id}</span></h2>
+							<Button variant="outline" onclick={() => (editing = null)}>Cancel</Button>
 						</div>
 					</AppForm>
 				{:else}
-					<div class="spread">
+					<div class="flex flex-wrap items-center justify-between gap-2">
 						<div>
-							<h2>{a.name}</h2>
-							<p class="muted small"><span class="mono">{a.id}</span> · since {date(a.created)}</p>
+							<h2 class="text-lg leading-[1.15] font-bold">{a.name}</h2>
+							<p class="text-[13px] text-muted-foreground"><span class="mono">{a.id}</span> · since {date(a.created)}</p>
 						</div>
-						<div class="row">
-							<button class="ghost" onclick={() => edit(a)}>Edit</button>
+						<div class="flex flex-wrap items-center gap-2">
+							<Button variant="outline" onclick={() => edit(a)}>Edit</Button>
 							<Confirm label="New secret" question="The old secret stops working at once. Make a new one?" onconfirm={() => rotate(a.id)} />
 							<Confirm label="Delete" question={`Delete ${a.name}? Signing in to it stops working.`} onconfirm={() => change(() => api('DELETE', `/apps/${enc(a.id)}`))} />
 						</div>
 					</div>
-					<div class="row small">
-						<span class="muted">Sign-in:</span>
-						{#each a.login as m (m)}<span class="chip on">{methodName[m]}</span>{/each}
-						<span class="muted">Who:</span>
+					<div class="flex flex-wrap items-center gap-2 text-[13px]">
+						<span class="text-muted-foreground">Sign-in:</span>
+						{#each a.login as m (m)}<Badge>{methodName[m]}</Badge>{/each}
+						<span class="text-muted-foreground">Who:</span>
 						<span>{who(a) || 'nobody'}</span>
 					</div>
-					<div class="small mono muted">
+					<div class="mono text-muted-foreground">
 						{#each a.redirect_uris as u (u)}<div>↩ {u}</div>{/each}
 						{#each a.post_logout_redirect_uris as u (u)}<div>⇥ {u}</div>{/each}
 					</div>
@@ -121,15 +125,15 @@
 			</article>
 		{/each}
 	</div>
-</section>
+</Card.Root>
 
-<section class="panel">
-	<h2>New app</h2>
+<Card.Root>
+	<h2 class="text-lg leading-[1.15] font-bold">New app</h2>
 	<AppForm bind:draft={newDraft} people={s.people} groups={s.groups} busy={hub.busy} submit="Add and make a secret" onsubmit={create}>
-		<label>
+		<label class="grid content-start gap-1 text-[13px] text-secondary-foreground">
 			Client id
-			<input bind:value={newID} required pattern="[a-z0-9][a-z0-9\-]{'{0,62}'}" placeholder="for example, running-club" />
-			<span class="muted">Lowercase Latin letters, digits and -. It can't change later.</span>
+			<Input bind:value={newID} required pattern="[a-z0-9][a-z0-9\-]{'{0,62}'}" placeholder="for example, running-club" />
+			<span class="text-muted-foreground">Lowercase Latin letters, digits and -. It can't change later.</span>
 		</label>
 	</AppForm>
-</section>
+</Card.Root>

@@ -1,4 +1,8 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
 	import { api, enc } from '#lib/api.js';
 	import { change, hub } from '#lib/hub.svelte.js';
 	import Confirm from '#lib/Confirm.svelte';
@@ -21,29 +25,27 @@
 	}
 </script>
 
-<section class="panel">
-	<h1>Groups</h1>
-	<p class="muted small">An app can be opened to a whole group: whoever is in it gets in.</p>
-	<div class="list">
+<Card.Root>
+	<h1 class="text-[26px] leading-[1.15] font-extrabold">Groups</h1>
+	<p class="text-[13px] text-muted-foreground">An app can be opened to a whole group: whoever is in it gets in.</p>
+	<div class="grid divide-y *:py-2.5">
 		{#each s.groups as g (g.name)}
-			<article class="stack" aria-label={g.name}>
-				<div class="spread">
+			<article class="grid gap-3" aria-label={g.name}>
+				<div class="flex flex-wrap items-center justify-between gap-2">
 					<div>
-						<h2 class="mono">{g.name}</h2>
-						<p class="muted small">
+						<h2 class="mono font-bold">{g.name}</h2>
+						<p class="text-[13px] text-muted-foreground">
 							{g.members.length} {g.members.length === 1 ? 'person' : 'people'} · apps: {usedBy(g.name).join(', ') || '—'}
 						</p>
 					</div>
 					<Confirm label="Delete" question={`Delete the group ${g.name}? Its access to apps goes with it.`} onconfirm={() => change(() => api('DELETE', `/groups/${enc(g.name)}`))} />
 				</div>
-				<div class="row">
+				<div class="flex flex-wrap items-center gap-2">
 					{#each s.people as p (p.key)}
-						<label class="check">
-							<input
-								type="checkbox"
-								checked={g.members.includes(p.key)}
+						<label class="flex items-center gap-2 text-sm leading-normal text-foreground">
+							<Checkbox
+								bind:checked={() => g.members.includes(p.key), (on) => toggle(g.name, g.members, p.key, on)}
 								disabled={hub.busy}
-								onchange={(e) => toggle(g.name, g.members, p.key, e.currentTarget.checked)}
 							/>
 							{p.name}
 						</label>
@@ -51,18 +53,18 @@
 				</div>
 			</article>
 		{:else}
-			<p class="muted">No groups yet.</p>
+			<p class="text-muted-foreground">No groups yet.</p>
 		{/each}
 	</div>
-</section>
+</Card.Root>
 
-<section class="panel">
-	<h2>New group</h2>
-	<form class="row" onsubmit={add}>
-		<label>
+<Card.Root>
+	<h2 class="text-lg leading-[1.15] font-bold">New group</h2>
+	<form class="flex flex-wrap items-center gap-2" onsubmit={add}>
+		<label class="grid content-start gap-1 text-[13px] text-secondary-foreground">
 			Name
-			<input bind:value={name} required pattern="[a-z0-9][a-z0-9\-]{'{0,62}'}" placeholder="for example, club" />
+			<Input bind:value={name} required pattern="[a-z0-9][a-z0-9\-]{'{0,62}'}" placeholder="for example, club" />
 		</label>
-		<button disabled={hub.busy}>Add</button>
+		<Button type="submit" disabled={hub.busy}>Add</Button>
 	</form>
-</section>
+</Card.Root>
