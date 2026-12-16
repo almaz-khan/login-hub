@@ -1,10 +1,10 @@
 <script lang="ts" module>
 	import { type VariantProps, tv } from "tailwind-variants";
 
-	// The admin's chips (made from shadcn's badges): outlined pills. default is the theme's
+	// The admin's chips (made from shadcn's badges): outlined, with the theme's corners. default is the theme's
 	// primary colour (on, allowed), secondary a plain one.
 	export const badgeVariants = tv({
-		base: "group/badge inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-pill bg-background px-2.5 py-0.5 text-[12px] inset-ring transition-all focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-ring [&>svg]:pointer-events-none [&>svg]:size-3!",
+		base: "group/badge inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-md bg-background px-2.5 py-0.5 text-[12px] inset-ring transition-all focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-ring [&>svg]:pointer-events-none [&>svg]:size-3!",
 		variants: {
 			variant: {
 				default: "text-primary inset-ring-primary",

@@ -3,10 +3,10 @@
 	import { cn, type WithElementRef } from "#lib/utils.js";
 	import type { HTMLAnchorAttributes, HTMLButtonAttributes } from "svelte/elements";
 
-	// The admin's buttons (made from shadcn's): pills, the theme's colours. default is the main
+	// The admin's buttons (made from shadcn's): the theme's corners and colours. default is the main
 	// action, outline the quiet one, destructive the one that removes, link a link.
 	export const buttonVariants = tv({
-		base: "group/button inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-pill px-4 py-2 font-semibold transition-all outline-none select-none focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-progress disabled:opacity-55 aria-invalid:inset-ring aria-invalid:inset-ring-destructive [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+		base: "group/button inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-4 py-2 font-semibold transition-all outline-none select-none focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-progress disabled:opacity-55 aria-invalid:inset-ring aria-invalid:inset-ring-destructive [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
 		variants: {
 			variant: {
 				default: "bg-primary text-primary-foreground",
