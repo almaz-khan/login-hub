@@ -16,15 +16,19 @@
 
 	// A box shows its new state while the save is in flight (as the native checkbox did);
 	// once change() has reloaded, the server's membership shows again, so a failed save
-	// puts the box back.
+	// puts the box back. Only that group's boxes wait for the save (a save sends the whole
+	// member list), and they don't fade: fading every box on the page made it blink.
 	let pending = $state<Record<string, boolean>>({});
+	let saving = $state<Record<string, boolean>>({});
 
 	async function toggle(group: string, members: string[], key: string, on: boolean) {
 		const id = `${group}\u0000${key}`;
 		pending[id] = on;
+		saving[group] = true;
 		const next = on ? [...members, key] : members.filter((m) => m !== key);
 		await change(() => api('PUT', `/groups/${enc(group)}/members`, { members: next }));
 		delete pending[id];
+		delete saving[group];
 	}
 
 	async function add(event: SubmitEvent) {
@@ -56,7 +60,8 @@
 									() => pending[`${g.name}\u0000${p.key}`] ?? g.members.includes(p.key),
 									(on) => toggle(g.name, g.members, p.key, on)
 								}
-								disabled={hub.busy}
+								disabled={saving[g.name]}
+								class="disabled:cursor-progress disabled:opacity-100"
 							/>
 							{p.name}
 						</label>

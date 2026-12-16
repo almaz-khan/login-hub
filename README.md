@@ -270,7 +270,7 @@ admin's own colours (`--success`, between the `app-tokens` comments in `src/them
 theme's, and `npm run theme` keeps them.
 
 The markup is styled with Tailwind's utilities; the controls are shadcn's (`src/lib/components/ui`),
-redrawn as the admin's: Button and Badge as pills (`default`, `outline`, `destructive`, `link`), Card
+redrawn as the admin's: Button and Badge with the theme's corners (`default`, `outline`, `destructive`, `link`), Card
 as the panels, Input, Textarea, NativeSelect, Checkbox and Table. Import components with `#lib`:
 `import { Button } from '#lib/components/ui/button/index.js'`.
 
