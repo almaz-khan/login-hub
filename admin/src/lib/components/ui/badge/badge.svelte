@@ -1,5 +1,6 @@
 <script lang="ts" module>
-	import { type VariantProps, tv } from "tailwind-variants";
+	import type { VariantProps } from "tailwind-variants/lite";
+	import { tv } from "#lib/utils.js";
 
 	// The admin's chips (made from shadcn's badges): outlined, with the theme's corners. default is the theme's
 	// primary colour (on, allowed), secondary a plain one.
