@@ -104,9 +104,17 @@ test.describe.serial('login hub', () => {
 		await expect(alice.getByRole('heading', { name: 'Passkey needed' })).toBeVisible();
 	});
 
-	test('she adds a passkey on this device from the hub', async () => {
+	test('the admin cannot add a passkey after Telegram alone', async () => {
 		await alice.goto(HUB);
 		await alice.getByRole('link', { name: 'Add a passkey on this device' }).click();
+		await expect(alice.getByRole('heading', { name: "Confirm it's you" })).toBeVisible();
+		await expect(alice.getByRole('button', { name: 'Create passkey' })).toHaveCount(0);
+		await shot(alice, 'enroll-confirm');
+	});
+
+	test('she adds a passkey with the link from the log', async () => {
+		const log = await (await alice.request.get(`${TG}/hub-log`)).text();
+		await alice.goto(log.match(/Make one here .*: (http\S+)/)![1]);
 		await alice.getByLabel('Name this device').fill('Chrome');
 		await alice.getByRole('button', { name: 'Create passkey' }).click();
 		await expect(alice.getByText('Done: the passkey is saved')).toBeVisible();
@@ -154,6 +162,11 @@ test.describe.serial('login hub', () => {
 		await alice.getByRole('link', { name: 'Sign in with Telegram' }).click();
 		await alice.getByRole('link', { name: 'Sign in as Alice Telegram' }).click();
 		await expectIn(alice, app.tg, 'Alice', 'telegram,passkey');
+	});
+
+	test('signed in with a passkey, the hub offers to add another', async () => {
+		await alice.goto(`${HUB}/enroll`);
+		await expect(alice.getByRole('button', { name: 'Create passkey' })).toBeVisible();
 	});
 
 	let carolLink = '';

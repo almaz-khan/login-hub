@@ -3,7 +3,9 @@ package hub
 // Adding passkeys. Two ways in:
 //
 //   - a link the admin made for a person (/enroll?t=…): single use, 24 hours, only its hash kept;
-//   - someone already logged in (any method that resolves to them) adding this device (/enroll).
+//   - someone already logged in adding this device (/enroll). The admin, and anyone who already has
+//     a passkey, must have logged in with a passkey: otherwise a stolen Telegram account could make
+//     itself one, and with it open the admin UI and the passkey-only apps.
 //
 // The passkey is saved at once and proves the person in this browser too. The bot tells the
 // notify person. Resident key and user verification are required, as for the login.
@@ -32,7 +34,11 @@ const (
 	maxLabelRunes = 60
 )
 
-// enrollSubject: whom a passkey made now would belong to: the link's person, or the logged-in one
+// errNeedPasskey: logged in, but not well enough to add a passkey without a link
+var errNeedPasskey = errors.New("a passkey login is needed first")
+
+// enrollSubject: whom a passkey made now would belong to: the link's person, or the logged-in one.
+// errNeedPasskey if that person has to log in with a passkey first.
 func (a *Server) enrollSubject(r *http.Request, token string) (*store.Person, error) {
 	if token != "" {
 		key, err := a.store.Enrollment(token)
@@ -42,13 +48,27 @@ func (a *Server) enrollSubject(r *http.Request, token string) (*store.Person, er
 		return a.store.Person(key)
 	}
 	id, err := a.resolve(a.session(r))
-	return id.person, err
+	if err != nil || id.person == nil || id.pk != nil {
+		return id.person, err
+	}
+	need := id.person.Key == a.cfg.Admin
+	if !need {
+		if need, err = a.store.HasPasskeys(id.person.Key); err != nil {
+			return nil, err
+		}
+	}
+	if need {
+		return nil, errNeedPasskey
+	}
+	return id.person, nil
 }
 
 func (a *Server) enrollPage(w http.ResponseWriter, r *http.Request) {
 	token := r.URL.Query().Get("t")
 	p, err := a.enrollSubject(r, token)
 	switch {
+	case errors.Is(err, errNeedPasskey):
+		pageScript(w, http.StatusForbidden, pageEnrollConfirm)
 	case err != nil:
 		a.broken(w, err)
 	case p == nil && token != "":
@@ -75,6 +95,10 @@ func (a *Server) enrollOptions(w http.ResponseWriter, r *http.Request) {
 	}
 	_ = json.NewDecoder(io.LimitReader(r.Body, 4<<10)).Decode(&in)
 	p, err := a.enrollSubject(r, in.Token)
+	if errors.Is(err, errNeedPasskey) {
+		jsonError(w, http.StatusForbidden, "Sign in with a passkey you already have first")
+		return
+	}
 	if err != nil {
 		jsonError(w, http.StatusInternalServerError, "Couldn't start")
 		return
@@ -148,10 +172,10 @@ func (a *Server) enrollVerify(w http.ResponseWriter, r *http.Request) {
 		jsonError(w, http.StatusForbidden, "That person no longer exists")
 		return
 	}
-	// without a link, it must still be that person logged in here
+	// without a link, it must still be that person logged in here, and well enough
 	if ch.LinkHash == nil {
-		id, err := a.resolve(a.session(r))
-		if err != nil || id.person == nil || id.person.Key != p.Key {
+		now, err := a.enrollSubject(r, "")
+		if err != nil || now == nil || now.Key != p.Key {
 			jsonError(w, http.StatusForbidden, "Sign in again and try again")
 			return
 		}

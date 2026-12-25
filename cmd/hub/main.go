@@ -51,6 +51,7 @@ func main() {
 		StoreErr:      err,
 		Seed:          []byte(os.Getenv("HUB_SEED")),
 		Admin:         os.Getenv("HUB_ADMIN"),
+		AdminLink:     os.Getenv("HUB_ADMIN_LINK") == "1",
 		BackupToken:   os.Getenv("HUB_BACKUP_TOKEN"),
 		ClientID:      os.Getenv("TG_CLIENT_ID"),
 		ClientSecret:  os.Getenv("TG_CLIENT_SECRET"),

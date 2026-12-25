@@ -22,6 +22,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"html"
+	"io"
 	"log"
 	"net/http"
 	"net/url"
@@ -104,19 +105,43 @@ func main() {
 		log.Fatal(err)
 	}
 	tg := newFakeTelegram()
+	// the hub's log, for the admin's first passkey link: GET /hub-log on the fake Telegram
+	logs := &logBuffer{}
 	server := hub.New(hub.Config{
 		Store: db, Seed: seed, Admin: "Alice",
 		ClientID: tgClient, ClientSecret: tgSecret, SessionSecret: random(),
 		PublicURL: hubURL, SigningKey: base64.StdEncoding.EncodeToString(randomBytes(32)),
 		BotToken: botToken, TGBase: tgURL, BotAPI: tgURL,
+		Log: log.New(io.MultiWriter(os.Stderr, logs), "", log.LstdFlags),
 	})
 
-	go serve("127.0.0.1:4454", tg)
+	mux := http.NewServeMux()
+	mux.Handle("/", tg)
+	mux.HandleFunc("GET /hub-log", func(w http.ResponseWriter, _ *http.Request) { _, _ = io.WriteString(w, logs.String()) })
+	go serve("127.0.0.1:4454", mux)
 	for _, a := range apps {
 		go serve(fmt.Sprintf("127.0.0.1:%d", a.Port), newRP(a))
 	}
 	log.Printf("e2e: hub %s, telegram %s, apps 4461–4464", hubURL, tgURL)
 	serve("localhost:4455", server)
+}
+
+// logBuffer: what the hub logged so far
+type logBuffer struct {
+	mu sync.Mutex
+	b  strings.Builder
+}
+
+func (l *logBuffer) Write(p []byte) (int, error) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.b.Write(p)
+}
+
+func (l *logBuffer) String() string {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.b.String()
 }
 
 func serve(addr string, h http.Handler) {

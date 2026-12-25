@@ -155,8 +155,9 @@ Rules that matter:
 1. The admin makes a link for a person on `/admin` (later the admin UI). Single use, 24 hours;
    only the token's hash is stored, and the link and the new passkey are spent in one transaction.
 2. The person opens it and creates a passkey; it's saved at once. The bot tells the admin.
-3. Logged-in people can add another device's passkey themselves (proven with any method that's
-   already theirs).
+3. Logged-in people can add another device's passkey themselves. The admin, and anyone who already
+   has a passkey, must have logged in with a passkey: Telegram alone would let a stolen Telegram
+   account make itself a passkey, and so the admin. Others can make their first one after Telegram.
 
 Removing a passkey: for now `/admin`, a server-rendered page listing people and passkeys
 ("Passkey link", "Delete"); later the admin UI.

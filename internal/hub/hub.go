@@ -30,6 +30,7 @@ type Config struct {
 	StoreErr      error  // why Store is nil
 	Seed          []byte // HUB_SEED: imported once into an empty database
 	Admin         string // HUB_ADMIN: the person key that is always admin
+	AdminLink     bool   // HUB_ADMIN_LINK: log a passkey link for the admin even if they have passkeys (all lost)
 	BackupToken   string // HUB_BACKUP_TOKEN: for scripts/backup.sh
 	ClientID      string // Telegram (the bot's OpenID Connect client)
 	ClientSecret  string
@@ -335,7 +336,8 @@ func (a *Server) seed() error {
 }
 
 // adminLink: while the admin has no passkey, each start logs a link to make one. That is the way
-// in for a hub without Telegram, and only someone who can read the hub's log sees it.
+// in for a hub without Telegram, and only someone who can read the hub's log sees it. With
+// HUB_ADMIN_LINK it is logged for an admin with passkeys too: the way back in when all are lost.
 func (a *Server) adminLink() {
 	if a.cfg.Admin == "" {
 		return
@@ -349,12 +351,17 @@ func (a *Server) adminLink() {
 		a.log.Printf("admin: HUB_ADMIN %q is not in the database", a.cfg.Admin)
 		return
 	}
-	if has, err := a.store.HasPasskeys(p.Key); err != nil || has {
+	has, err := a.store.HasPasskeys(p.Key)
+	if err != nil || has && !a.cfg.AdminLink {
 		return
 	}
 	token, err := a.store.CreateEnrollment(p.Key, "startup", enrollTTL)
 	if err != nil {
 		a.log.Printf("admin: %v", err)
+		return
+	}
+	if has {
+		a.log.Printf("admin: HUB_ADMIN_LINK is set. A new passkey for %s (single use, 24 h): %s/enroll?t=%s. Delete the variable once it works", p.Key, a.issuer, token)
 		return
 	}
 	a.log.Printf("admin: %s has no passkey yet. Make one here (single use, 24 h): %s/enroll?t=%s", p.Key, a.issuer, token)

@@ -132,7 +132,9 @@ func TestEnrollSelf(t *testing.T) {
 	if resp := e.register(b, newSoftAuthenticator(e.url, "localhost"), "", "x"); resp.StatusCode != http.StatusForbidden {
 		t.Fatalf("options without login: %d", resp.StatusCode)
 	}
-	e.rp("running-club").login(b) // Alice by Telegram
+	e.tg.as(bob, "Bob", "bob")
+	e.rp("stub").login(b) // his first passkey, after Telegram alone
+	e.exec(`INSERT INTO group_members (group_name, person) VALUES ('club', 'Bob')`)
 	if page := body(b.get(e.url + "/")); !strings.Contains(page, `href="/enroll"`) {
 		t.Fatal(page)
 	}
@@ -144,7 +146,7 @@ func TestEnrollSelf(t *testing.T) {
 		AMR []string `json:"amr"`
 	}
 	_ = idt.Claims(&c)
-	if idt.Subject != "Alice" || strings.Join(c.AMR, ",") != "telegram,passkey" {
+	if idt.Subject != "Bob" || strings.Join(c.AMR, ",") != "telegram,passkey" {
 		t.Fatalf("%s %v", idt.Subject, c.AMR)
 	}
 	// the same authenticator again: refused, not duplicated
@@ -153,10 +155,71 @@ func TestEnrollSelf(t *testing.T) {
 	}
 }
 
+// Telegram alone never adds a passkey for the admin, or for anyone who already has one: whoever
+// takes over the Telegram account would get the admin UI and the passkey-only apps with it.
+func TestEnrollSelfNeedsPasskey(t *testing.T) {
+	e := setup(t)
+	refused := func(who string, b *browser) {
+		t.Helper()
+		resp := b.get(e.url + "/enroll")
+		if page := body(resp); resp.StatusCode != http.StatusForbidden || !strings.Contains(page, `data-next="/enroll"`) || strings.Contains(page, `id="enroll"`) {
+			t.Fatalf("%s: page %d %s", who, resp.StatusCode, page)
+		}
+		if resp := e.register(b, newSoftAuthenticator(e.url, "localhost"), "", "thief"); resp.StatusCode != http.StatusForbidden {
+			t.Fatalf("%s: options %d", who, resp.StatusCode)
+		}
+	}
+	count := func(person string) (n int) {
+		_ = e.cfg.Store.DB().QueryRow(`SELECT count(*) FROM passkeys WHERE person = ?`, person).Scan(&n)
+		return n
+	}
+
+	thief := e.browser()
+	e.tg.as(alice, "Alice", "alice")
+	e.rp("running-club").login(thief)
+	refused("admin without a passkey", thief)
+	soft := e.enroll("Alice")
+	refused("admin with a passkey elsewhere", thief)
+	if status, _ := e.call(thief, http.MethodGet, "/admin/api/state", nil); status != http.StatusForbidden || count("Alice") != 1 {
+		t.Fatalf("admin API: %d, %d passkeys", status, count("Alice"))
+	}
+
+	// with the passkey she has, she can add another, and lands back on the page
+	if next := nextOf(t, e.passkey(thief, soft, "/enroll")); next != "/enroll" {
+		t.Fatalf("next %q", next)
+	}
+	ok(t, e.register(thief, newSoftAuthenticator(e.url, "localhost"), "", "Mac"))
+
+	// Bob starts his first passkey after Telegram, but gets one elsewhere before he finishes
+	phone := e.browser()
+	e.tg.as(bob, "Bob", "bob")
+	e.rp("stub").login(phone)
+	started := phone.postJSON(e.url+"/enroll/options", map[string]string{})
+	ok(t, started)
+	var o struct {
+		Challenge string                       `json:"challenge"`
+		Options   *protocol.CredentialCreation `json:"options"`
+	}
+	if err := json.Unmarshal([]byte(body(started)), &o); err != nil {
+		t.Fatal(err)
+	}
+	id, _ := b64.DecodeString(o.Options.Response.User.ID.(string))
+	o.Options.Response.User.ID = protocol.URLEncodedBase64(id)
+	e.enroll("Bob")
+	late := phone.postJSON(e.url+"/enroll/verify", map[string]any{"challenge": o.Challenge, "label": "late", "credential": json.RawMessage(newSoftAuthenticator(e.url, "localhost").register(o.Options))})
+	if late.StatusCode != http.StatusForbidden || count("Bob") != 1 {
+		t.Fatalf("late: %d, %d passkeys", late.StatusCode, count("Bob"))
+	}
+	refused("someone with a passkey", phone)
+	// a link still works
+	ok(t, e.register(phone, newSoftAuthenticator(e.url, "localhost"), e.adminLink(thief, "Bob"), "by link"))
+}
+
 func TestEnrollRefusals(t *testing.T) {
 	e := setup(t)
 	b := e.browser()
-	e.rp("running-club").login(b)
+	e.tg.as(bob, "Bob", "bob")
+	e.rp("stub").login(b)
 	soft := newSoftAuthenticator(e.url, "localhost")
 	soft.origin = "https://evil.example"
 	if resp := e.register(b, soft, "", "x"); resp.StatusCode != http.StatusForbidden {

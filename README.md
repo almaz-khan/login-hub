@@ -29,7 +29,7 @@ Railway volume. The seed for a new database is `private/seed.json` (gitignored).
 | `POST /login/passkey/options`, `POST /login/passkey/verify` | A single-use challenge (5 min), then the signed answer → a passkey proof. Same-origin JSON only |
 | `GET /logout` | "Sign out everywhere?"; takes `client_id`, `post_logout_redirect_uri` (listed for that app) and `state` |
 | `POST /logout` | Same-origin only (not same-site: every `*.almaz.dev` app is same-site); ends the hub session |
-| `GET /enroll[?t=…]`, `POST /enroll/options`, `POST /enroll/verify` | Adding a passkey: with an admin's link (single use, 24 h) or while logged in. Same-origin JSON only |
+| `GET /enroll[?t=…]`, `POST /enroll/options`, `POST /enroll/verify` | Adding a passkey: with an admin's link (single use, 24 h) or while logged in (see "Give someone a passkey"). Same-origin JSON only |
 | `GET /admin/…` | The admin UI (SvelteKit, embedded). Admin only, assets included |
 | `/admin/api/…` | Its JSON API: people, groups, apps and their secrets, access, notify, passkey links and removal, the audit log. Admin only, same-origin, JSON |
 | `GET /admin/backup` | A consistent copy of the database: the admin (`HUB_ADMIN`) logged in, or `Authorization: Bearer $HUB_BACKUP_TOKEN` |
@@ -74,6 +74,7 @@ Railway variables on `hub`:
 | `TG_BOT_TOKEN` | Optional: the bot messages the `notify` person about refused attempts (they press Start in the bot once) |
 | `TG_AUDIENCE` | Optional: Telegram's ID token `aud`, if it isn't `TG_CLIENT_ID` |
 | `HUB_ADMIN` | The person key that is admin (backups now, the admin UI later) |
+| `HUB_ADMIN_LINK` | `1` only when the admin has lost every passkey (below) |
 | `HUB_BACKUP_TOKEN` | 32+ characters, for `scripts/backup.sh` |
 | `HUB_SEED` | Only until the first start on a new database (`scripts/seed.sh`) |
 | `DATA_DIR` | `/data`: the volume, holding `hub.db` |
@@ -152,6 +153,10 @@ While the `HUB_ADMIN` person has no passkey, every start writes a link to make o
 Only someone who can read the Railway log sees it. Open it on your phone or Mac and create the
 passkey; from then on, no more links.
 
+If the admin loses **every** passkey, a Telegram sign-in is not enough to make a new one. Set
+`HUB_ADMIN_LINK=1` on Railway: the start that follows logs a link like the one above. Use it, delete the
+variable, and delete the lost passkeys in the admin UI.
+
 ### Backups
 
 ```sh
@@ -181,8 +186,10 @@ bootstrap script, `style-src 'self'`, `connect-src 'self'`. Nothing in the UI ma
 3. They open it on their device and create the passkey. It's saved at once, logs them in on that
    device, and the bot tells the notify person.
 
-Someone already logged in (any method) adds another device from the hub's home page. To remove a
-lost device's passkey: "Delete passkey" in the admin UI.
+Someone already logged in adds another device from the hub's home page. The admin, and anyone who
+already has a passkey, must have signed in with a passkey for that; signed in with Telegram only, they
+need a link. Only a person's **first** passkey can be made after a Telegram sign-in alone (never the
+admin's: that one starts from the link in the log). To remove a lost device's passkey: "Delete passkey" in the admin UI.
 
 ### Add an app
 

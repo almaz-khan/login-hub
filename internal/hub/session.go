@@ -117,9 +117,9 @@ var (
 )
 
 // safeNext: after a login the hub only ever goes on to /authorize (with the app's request), the
-// admin UI or its own home page; anything else becomes «/»
+// admin UI, the page that adds a passkey or its own home page; anything else becomes «/»
 func safeNext(next string) string {
-	if authorizeNext.MatchString(next) || next == "/admin" {
+	if authorizeNext.MatchString(next) || next == "/admin" || next == "/enroll" {
 		return next
 	}
 	return "/"

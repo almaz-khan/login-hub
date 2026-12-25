@@ -223,6 +223,14 @@ var (
 	pageLoginFirst = layout("Sign in first", `<h1>Sign in first</h1>
 <p>You can add a passkey with a link from the admin, or after signing in to any site you have access to.</p>`)
 
+	// served with pageScript; someone without a link who has to prove a passkey first
+	pageEnrollConfirm = layout("Confirm it's you", `<h1>Confirm it's you</h1>
+<p>To add a passkey here, first sign in with one you already have. Your browser can also use a passkey from your phone.</p>
+<button class="btn" type="button" id="pk" data-next="/enroll">`+methodButton["passkey"]+`</button>
+<p class="note" id="msg" role="status" aria-live="polite"></p>
+<p class="note">Can't use any of your passkeys? Ask for a link to create a new one.</p>
+<script>`+passkeyJS+`</script>`)
+
 	pageAdminOnly = layout("Admin only", `<h1>Admin only</h1>
 <p>You're signed in, but not as the person who gives out access. Sign out and sign in with their account.</p>
 <a class="btn alt" href="/logout">Sign out</a>`)

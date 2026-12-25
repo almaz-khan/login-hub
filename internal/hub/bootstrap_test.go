@@ -77,6 +77,14 @@ func TestAdminLinkOnlyWithoutPasskey(t *testing.T) {
 	if strings.Contains(strings.TrimPrefix(e.logs.String(), before), "no passkey yet") {
 		t.Fatal("a link for an admin who has a passkey")
 	}
+	// all passkeys lost: asked for with HUB_ADMIN_LINK, the log has a link again
+	before = e.logs.String()
+	e.reconfigure(func(c *Config) { c.AdminLink = true })
+	m := regexp.MustCompile(`HUB_ADMIN_LINK is set\. .*/enroll\?t=([\w-]+)\. Delete`).FindStringSubmatch(strings.TrimPrefix(e.logs.String(), before))
+	if m == nil {
+		t.Fatal(e.logs.String())
+	}
+	ok(t, e.register(e.browser(), newSoftAuthenticator(e.url, "localhost"), m[1], "new phone"))
 }
 
 func TestAdminLoginPage(t *testing.T) {
