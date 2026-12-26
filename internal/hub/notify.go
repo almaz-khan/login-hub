@@ -1,7 +1,7 @@
 package hub
 
-// A Telegram message to the owner (access.json «notify») when someone tries to open an app they
-// aren't allowed in, from the bot that runs the login (TG_BOT_TOKEN; the owner has to press Start
+// A Telegram message to the notify person (chosen in the admin UI) when someone tries to open an app they
+// aren't allowed in, from the bot that runs the login (TG_BOT_TOKEN; they have to press Start
 // in the bot once). At most one message an hour per person and app. Sending happens in the
 // background, so a slow or failing Telegram never holds up the page.
 
@@ -66,7 +66,7 @@ func (a *Server) notifyDenied(id identity, c *store.App) {
 }
 
 // tell: a message to the notify person, if there is one with a Telegram id and a bot token.
-// text is HTML: escape anything that comes from outside.
+// text is plain: it is escaped here.
 func (a *Server) tell(text string) {
 	if a.cfg.BotToken == "" {
 		return

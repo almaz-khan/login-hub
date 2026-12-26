@@ -77,7 +77,7 @@ What `/authorize` does (access is read from the database on every request, never
 | none | one method | that method's login screen |
 | none | both | a chooser: "Sign in with Telegram" / "Sign in with a passkey" |
 | proven with an accepted method | | straight back with a code (silent) |
-| proven only with a method the app doesn't accept | | step-up with that app's methods, same person required |
+| proven only with a method the app doesn't accept | | step-up with that app's methods; if someone else signs in, they become the hub's person |
 | person not allowed, or an unknown Telegram account | | "No access" page naming the app; the bot messages `notify` (once an hour per person and app) |
 | passkey-only app, person has no passkey | | "Passkey needed" |
 
@@ -106,7 +106,7 @@ What `/authorize` does (access is read from the database on every request, never
 | `GET /authorize` | Checks client and redirect URL (exact match) first, then PKCE S256, state, nonce; logs in if needed; checks access; redirects with a code |
 | `POST /token` | Client secret + code + redirect URL + PKCE verifier → `id_token` (5 min) and an `access_token` (client libraries require one; nothing accepts it) |
 | `GET /login/telegram`, `GET /callback` | The Telegram login (`/callback` is the URL registered in @BotFather) |
-| `GET /login`, passkey endpoints | Chooser, passkey login and enrollment (phases 2–4) |
+| Passkey endpoints | Passkey login and enrollment (phases 2–4); the chooser is shown by `/authorize` itself |
 | `GET /logout`, `POST /logout` | "Sign out everywhere?"; the POST is same-origin only (every `*.almaz.dev` app is same-site, so not "same-site") |
 | `GET /admin/backup` | Database snapshot, admin only |
 | `/admin/…` | The admin UI and its API (last phase) |
@@ -125,7 +125,7 @@ Rules that matter:
 | `PUBLIC_URL` | `https://login.almaz.dev` |
 | `HUB_SIGNING_KEY`, `HUB_SIGNING_KEY_OLD` | Ed25519 seeds; the old one only during a rotation |
 | `SESSION_SECRET` | Hub session cookies |
-| `TG_CLIENT_ID`, `TG_CLIENT_SECRET`, `TG_BOT_TOKEN` | The login bot (a new neutral bot) |
+| `TG_CLIENT_ID`, `TG_CLIENT_SECRET`, `TG_BOT_TOKEN` | The login bot (Running Club's bot) |
 | `HUB_ADMIN` | Person key that is always admin, so the UI can't lock you out |
 | `HUB_BACKUP_TOKEN` | For `scripts/backup.sh` |
 | `HUB_SEED` | Only until the first start |
@@ -174,7 +174,7 @@ Removing a passkey: for now `/admin`, a server-rendered page listing people and 
   (URLs, login methods, access; a new or rotated client secret is shown once), enrollment links,
   audit log, backup download.
 - Its own strict CSP, sent by the hub: `script-src 'self'` plus the hash of SvelteKit's inline
-  bootstrap, `style-src 'self'`, `connect-src 'self'`. No third-party code at runtime.
+  bootstrap, `style-src 'self'` plus Google Fonts' stylesheet, `connect-src 'self'`. No third-party scripts at runtime.
 
 ## Apps
 
@@ -231,7 +231,7 @@ go-ahead. Everything that touches real apps, Telegram or Railway comes last.
 7. ✅ **End-to-end in headless Chrome**, against the hub alone: a stub OIDC app, the fake Telegram and
    Chrome's virtual authenticator. Telegram-only, passkey-only and both, step-up, a denied app,
    enrollment by link, logout everywhere, the admin UI's main paths, and no CSP violations.
-8. **Integration, last:** the real world.
+8. ✅ **Integration, last:** the real world. Live since 2026-11-04.
    1. Running Club as the first client (its own repo, a branch): the changes above, with tests.
    2. Deploy: the volume (the image runs as 65534, Railway mounts volumes as root), variables, the
       bot in @BotFather, `HUB_SEED`, deploy, checks from outside, an external uptime check on
@@ -240,9 +240,8 @@ go-ahead. Everything that touches real apps, Telegram or Railway comes last.
 
 ## Adding an app
 
-1. `go run ./cmd/hub secret` prints a client secret (hex) and its hash.
-2. Add the app (name, exact callback URL, logout return URL, login methods, hash, access): in the
-   admin UI, or until then in the seed for a fresh database.
+1. Add the app in the admin UI (name, exact callback URL, logout return URL, login methods, access).
+2. The UI makes the client secret (hex) and shows it once.
 3. On the app: `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`.
 4. In the app: a Go app copies Running Club's login code; any other stack uses its OIDC library
    (code flow, PKCE, nonce, `client_secret_basic`, EdDSA); an app you can't change gets
@@ -268,8 +267,8 @@ go-ahead. Everything that touches real apps, Telegram or Railway comes last.
 
 Each has a default I'll use unless you say otherwise.
 
-1. **Bot:** a new neutral bot (for example «Almaz Login»), since its name shows on Telegram's
-   login screen for every app.
+1. **Bot:** Running Club's bot is used. Its name shows on Telegram's login screen for every app; a
+   neutral one (for example «Almaz Login») would read better there.
 2. **Removal window:** 24 h for page loads, 7 days for files.
 3. **Running Club's own `members.json` check:** keep it.
 4. **Other apps and who gets them:** brochat-wrapped (needs a git repo first); p2pvc as an extra

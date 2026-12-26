@@ -1,9 +1,10 @@
 // The login hub: sign in once (Telegram or a passkey), for every app, as a small OpenID Connect provider.
 //
 // Apps send people to /authorize; the hub logs them in with Telegram if it has no session for them
-// (/login → oauth.telegram.org → /callback), checks access.json for that app on every /authorize,
+// (/login → oauth.telegram.org → /callback), checks in the database that they may open that app on every /authorize,
 // and sends them back with a one-time code that the app exchanges at /token for an ID token signed
-// with the hub's Ed25519 key. The hub keeps nothing but its session cookie and codes in memory.
+// with the hub's Ed25519 key. People, groups, apps, access and passkeys
+// are in SQLite (internal/store); sessions are a signed cookie, and codes are kept in memory.
 // Missing or broken configuration fails closed: nothing is served and /healthz says 503.
 package hub
 

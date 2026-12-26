@@ -33,6 +33,9 @@
 	--color-accent-foreground: var(--accent-foreground);
 	--color-destructive: var(--destructive);
 	--color-destructive-foreground: var(--destructive-foreground);
+	/* coloured text: a shade of the colour that reads on the page and the cards (see :root below) */
+	--text-color-primary: var(--primary-text);
+	--text-color-destructive: var(--destructive-text);
 	--color-border: var(--border);
 	--color-input: var(--input);
 	--color-ring: var(--ring);
@@ -93,5 +96,8 @@
 	}
 	:root {
 		color-scheme: dark;
+		/* the theme's colours as text: light enough for 4.5:1 on the page, a card and an alert */
+		--primary-text: oklch(from var(--primary) max(l, 0.66) c h);
+		--destructive-text: oklch(from var(--destructive) max(l, 0.68) c h);
 	}
 }

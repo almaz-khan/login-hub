@@ -208,7 +208,7 @@ func (a *Server) authorize(w http.ResponseWriter, r *http.Request) {
 	case q.Get("response_type") != "code":
 		fail("unsupported_response_type", "only response_type=code")
 		return
-	case !contains(strings.Fields(q.Get("scope")), "openid"):
+	case !slices.Contains(strings.Fields(q.Get("scope")), "openid"):
 		fail("invalid_scope", "scope must include openid")
 		return
 	case q.Get("code_challenge_method") != "S256" || !pkceValue.MatchString(q.Get("code_challenge")):
@@ -236,7 +236,7 @@ func (a *Server) authorize(w http.ResponseWriter, r *http.Request) {
 	}
 	// a proof this app accepts? If not: log in, or step up to a method it does accept
 	if len(id.accepted(c)) == 0 {
-		if contains(prompt, "none") {
+		if slices.Contains(prompt, "none") {
 			fail("login_required", "no hub login this app accepts")
 			return
 		}
@@ -275,7 +275,7 @@ func (a *Server) authorize(w http.ResponseWriter, r *http.Request) {
 	if !allowed {
 		a.log.Printf("access denied: %s → %s", id.label(), c.ID)
 		a.notifyDenied(id, c)
-		if contains(prompt, "none") {
+		if slices.Contains(prompt, "none") {
 			fail("access_denied", "not allowed for this app")
 			return
 		}
@@ -438,15 +438,6 @@ func tokenError(w http.ResponseWriter, status int, code, desc string) {
 		body["error_description"] = desc
 	}
 	_ = json.NewEncoder(w).Encode(body)
-}
-
-func contains(list []string, s string) bool {
-	for _, v := range list {
-		if v == s {
-			return true
-		}
-	}
-	return false
 }
 
 // broken: the database failed; nothing is let through

@@ -1,6 +1,6 @@
 package hub
 
-// Admin endpoints. For now only the backup; the admin UI and its API come in the last phase.
+// Who is admin, and the database backup. The admin UI and its API are in adminui.go and admin_api.go.
 // An admin is the person whose key is HUB_ADMIN, logged in to the hub; scripts/backup.sh uses
 // HUB_BACKUP_TOKEN instead.
 

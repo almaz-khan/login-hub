@@ -1,7 +1,7 @@
 # Login hub
 
 One login for every app. The hub is a small OpenID Connect provider at **https://login.almaz.dev**:
-apps send people to it, it logs them in (Telegram now, passkeys next), checks in its database
+apps send people to it, it logs them in (Telegram or a passkey), checks in its database
 whether that person may open that app, and sends them back with a code that the app exchanges for
 an ID token. The hub never holds app data. The design, its reasons and the phases are in
 [`plan.md`](plan.md).
@@ -73,7 +73,7 @@ Railway variables on `hub`:
 | `TG_CLIENT_ID`, `TG_CLIENT_SECRET` | The bot's OpenID Connect client, from @BotFather (Running Club's bot). Both or neither: without them Telegram login is off and passkeys still work |
 | `TG_BOT_TOKEN` | Optional: the bot messages the `notify` person about refused attempts (they press Start in the bot once) |
 | `TG_AUDIENCE` | Optional: Telegram's ID token `aud`, if it isn't `TG_CLIENT_ID` |
-| `HUB_ADMIN` | The person key that is admin (backups now, the admin UI later) |
+| `HUB_ADMIN` | The person key that is admin: the admin UI and backups |
 | `HUB_ADMIN_LINK` | `1` only when the admin has lost every passkey (below) |
 | `HUB_BACKUP_TOKEN` | 32+ characters, for `scripts/backup.sh` |
 | `HUB_SEED` | Only until the first start on a new database (`scripts/seed.sh`) |
@@ -193,11 +193,10 @@ admin's: that one starts from the link in the log). To remove a lost device's pa
 
 ### Add an app
 
-1. `go run ./cmd/hub secret` prints a client secret and its hash. The secret is hex, so nothing needs
-   escaping anywhere.
-2. Add the app (name, exact callback URL(s), logout return URL(s), login methods, the hash,
-   access) in the database: the admin UI once it exists; until then the seed for a new database,
-   or SQL on a backup copy.
+1. In the admin UI, **Apps**: add it with its name, exact callback URL(s), logout return URL(s), login
+   methods and who may open it.
+2. The UI makes the client secret and shows it once (only its hash is kept). It is hex, so nothing
+   needs escaping anywhere.
 3. On the app: `OIDC_ISSUER=https://login.almaz.dev`, `OIDC_CLIENT_ID=<client id>`,
    `OIDC_CLIENT_SECRET=<secret>`.
 4. In the app:
@@ -225,8 +224,8 @@ also keeps its own `members.json` as a second check.
 
 ### Rotate a client secret
 
-`go run ./cmd/hub secret`; set the new `OIDC_CLIENT_SECRET` on the app with `--skip-deploys`, change the
-app's hash in the hub, then redeploy the app. Logins in the minute between fail once and work on retry.
+In the admin UI, **Apps** → the app → "New secret": the old one stops working at once. Set the new
+`OIDC_CLIENT_SECRET` on the app and redeploy it. Logins until then fail, and work on retry after.
 
 ### If the hub is down
 

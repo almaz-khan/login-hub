@@ -125,7 +125,7 @@ func ParseSeed(raw []byte) (*Seed, error) {
 	return &f, nil
 }
 
-// checkApp: the rules for an app, shared by the seed and (later) the admin API
+// checkApp: the rules for an app, shared by the seed and the admin API
 func checkApp(id, name string, redirects, logouts, login []string, secret string) []string {
 	var errs []string
 	if !clientIDRe.MatchString(id) {

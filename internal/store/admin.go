@@ -261,8 +261,7 @@ func (s *Store) DeletePasskeyChecked(id []byte, actor, admin string) error {
 			return refuse("This is the admin's last passkey, and only a passkey opens the admin UI: add another one first")
 		}
 	}
-	_, err = s.DeletePasskey(id, actor)
-	return err
+	return s.DeletePasskey(id, actor)
 }
 
 // ------------------------------------------------------------------ groups

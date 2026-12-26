@@ -183,9 +183,8 @@ func (s *Store) AddPasskeyWithLink(linkHash []byte, person string, id, data []by
 	})
 }
 
-func (s *Store) DeletePasskey(id []byte, actor string) (bool, error) {
-	var deleted bool
-	err := s.tx(func(tx *sql.Tx) error {
+func (s *Store) DeletePasskey(id []byte, actor string) error {
+	return s.tx(func(tx *sql.Tx) error {
 		var person, label string
 		err := tx.QueryRow(`DELETE FROM passkeys WHERE id = ? RETURNING person, label`, id).Scan(&person, &label)
 		if errors.Is(err, sql.ErrNoRows) {
@@ -194,10 +193,8 @@ func (s *Store) DeletePasskey(id []byte, actor string) (bool, error) {
 		if err != nil {
 			return err
 		}
-		deleted = true
 		return s.audit(tx, actor, "passkey delete", person+": "+label)
 	})
-	return deleted, err
 }
 
 type passkeyRow struct {

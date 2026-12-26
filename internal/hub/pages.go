@@ -1,7 +1,7 @@
 package hub
 
-// The hub's pages. Self-contained (system fonts, no scripts) and served with a CSP that allows
-// exactly their one inline style. Everything that comes from Telegram or a request is escaped.
+// The hub's pages. Self-contained (system fonts; the only script is passkeyJS, on the passkey
+// pages) and served with a CSP that allows exactly that and their one inline style. Everything that comes from Telegram or a request is escaped.
 
 import (
 	"crypto/sha256"
@@ -34,14 +34,7 @@ form{margin:0}
 label{display:grid;gap:6px;font-size:14px;color:#d9d3e3}
 input{font:inherit;padding:12px 14px;border-radius:12px;border:1px solid #4a4352;background:#141118;color:#f5f1fb}
 input:focus-visible{outline:3px solid #f5f1fb;outline-offset:2px}
-main.wide{max-width:760px}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;vertical-align:top;padding:10px 8px;border-top:1px solid #322c39}
-th{font-weight:600;color:#a59eb2}
-.mini{display:inline-block;width:auto;margin:0;padding:6px 12px;font-size:13px}
-.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 code{font:13px/1.4 ui-monospace,Menlo,monospace;word-break:break-all;background:#141118;padding:10px 12px;border-radius:10px;display:block;user-select:all}
-.scroll{overflow-x:auto}
 .stack{display:grid;gap:12px}`
 
 var cssHash = hash(css)
@@ -95,9 +88,7 @@ func pageCSP(w http.ResponseWriter, status int, body, formAction string) {
 	_, _ = fmt.Fprint(w, body)
 }
 
-func layout(title, body string) string { return layoutClass("", title, body) }
-
-func layoutClass(class, title, body string) string {
+func layout(title, body string) string {
 	return `<!doctype html>
 <html lang="en">
 <head>
@@ -109,7 +100,7 @@ func layoutClass(class, title, body string) string {
 <style>` + css + `</style>
 </head>
 <body>
-<main` + class + `>
+<main>
 <div class="kick">One sign-in</div>
 ` + body + `
 </main>
