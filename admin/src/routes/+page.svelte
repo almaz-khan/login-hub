@@ -10,6 +10,7 @@
 	import type { Person } from '#lib/types.js';
 	import Confirm from '#lib/Confirm.svelte';
 	import Copy from '#lib/Copy.svelte';
+	import Invites from '#lib/Invites.svelte';
 
 	const s = $derived(hub.state!);
 
@@ -121,6 +122,8 @@
 		{/each}
 	</div>
 </Card.Root>
+
+<Invites />
 
 <Card.Root>
 	<h2 class="text-lg leading-[1.15] font-bold">New person</h2>

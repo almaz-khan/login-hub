@@ -105,6 +105,18 @@ var migrations = []string{
 		expires_at INTEGER NOT NULL,
 		used_at    INTEGER
 	) STRICT;`,
+
+	// 4: registration links (only their hash is kept; a used one is deleted) and the groups they give
+	`CREATE TABLE invites (
+		token_hash BLOB PRIMARY KEY,
+		created_at INTEGER NOT NULL,
+		expires_at INTEGER NOT NULL
+	) STRICT;
+	CREATE TABLE invite_groups (
+		invite     BLOB NOT NULL REFERENCES invites(token_hash) ON DELETE CASCADE,
+		group_name TEXT NOT NULL REFERENCES groups(name) ON DELETE CASCADE ON UPDATE CASCADE,
+		PRIMARY KEY (invite, group_name)
+	) STRICT;`,
 }
 
 type Store struct {

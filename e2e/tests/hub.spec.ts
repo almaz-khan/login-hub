@@ -252,6 +252,73 @@ test.describe.serial('login hub', () => {
 		await context.close();
 	});
 
+	/** The admin makes a registration link for the club, and it is read off the page. */
+	async function registrationLink() {
+		await alice.goto(`${HUB}/admin`);
+		const card = alice.getByRole('region', { name: 'Registration link' });
+		await card.getByLabel('club').check();
+		await card.getByRole('button', { name: 'Make link' }).click();
+		const link = card.locator('.success .mono');
+		await expect(link).toContainText(`${HUB}/register?t=`);
+		await expect(card.getByText('Not used yet')).toBeVisible();
+		await shot(alice, 'admin-registration-link');
+		return (await link.textContent())!.trim();
+	}
+
+	test('someone new registers with a link and Telegram, and is in', async ({ browser }) => {
+		const link = await registrationLink();
+		const context = await browser.newContext();
+		const faina = await device(context);
+		await faina.goto(link);
+		await shot(faina, 'register');
+		await faina.getByRole('link', { name: 'Register with Telegram' }).click();
+		await faina.getByRole('link', { name: 'Sign in as Фаина Telegram' }).click();
+		await expect(faina.getByLabel('Your name')).toHaveValue('Фаина Telegram');
+		await shot(faina, 'register-telegram');
+		await faina.getByLabel('Your name').fill('Фаина');
+		await faina.getByRole('button', { name: 'Register' }).click();
+		await expect(faina.getByRole('heading', { name: "You're registered" })).toBeVisible();
+		await shot(faina, 'registered');
+		await expect.poll(async () => (await botMessages(faina)).join('\n')).toContain('Registered: Фаина');
+
+		await faina.goto(app.both);
+		await faina.locator('#login').click();
+		await expect(faina.locator('#who')).toHaveAttribute('data-sub', /^faina-[0-9a-f]{8}$/);
+
+		// the link worked once
+		const other = await browser.newContext();
+		const late = await device(other);
+		await late.goto(link);
+		await expect(late.getByRole('heading', { name: "This link doesn't work" })).toBeVisible();
+		await other.close();
+		await context.close();
+	});
+
+	test('someone new registers with a link and a passkey, and is in', async ({ browser }) => {
+		const link = await registrationLink();
+		const context = await browser.newContext();
+		const gina = await device(context);
+		await gina.goto(link);
+		await gina.getByRole('button', { name: 'Register with a passkey' }).click();
+		await expect(gina.getByRole('status')).toHaveText('Enter your name first');
+		await gina.getByLabel('Your name').fill('Gina');
+		await gina.getByRole('button', { name: 'Register with a passkey' }).click();
+		await expect(gina.getByRole('heading', { name: "You're registered" })).toBeVisible();
+		await gina.goto(app.both);
+		await gina.locator('#login').click();
+		await expect(gina.locator('#who')).toHaveAttribute('data-sub', /^Gina-[0-9a-f]{8}$/);
+		await context.close();
+
+		await alice.goto(`${HUB}/admin`);
+		await expect(alice.getByRole('article', { name: 'Gina' })).toBeVisible();
+		await expect(alice.getByText('Not used yet')).toHaveCount(0);
+	});
+
+	test('no registration without a link', async () => {
+		await alice.goto(`${HUB}/register`);
+		await expect(alice.getByRole('heading', { name: "This link doesn't work" })).toBeVisible();
+	});
+
 	test('a Telegram account the hub does not know is refused everywhere', async ({ browser }) => {
 		const context = await browser.newContext();
 		const dave = await device(context);

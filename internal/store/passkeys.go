@@ -109,8 +109,15 @@ func (s *Store) AddPasskey(person string, id, data []byte, label, actor string) 
 	})
 }
 
-// WebAuthnHandle: person's WebAuthn user handle, made on first use. 128 random bits as hex, so
-// password managers that treat it as text (NordPass) keep it intact.
+// NewWebAuthnHandle: 128 random bits as hex, so password managers that treat it as text (NordPass)
+// keep it intact.
+func NewWebAuthnHandle() []byte {
+	b := make([]byte, 16)
+	_, _ = rand.Read(b)
+	return []byte(hex.EncodeToString(b))
+}
+
+// WebAuthnHandle: person's WebAuthn user handle, made on first use
 func (s *Store) WebAuthnHandle(person string) ([]byte, error) {
 	var h []byte
 	err := s.tx(func(tx *sql.Tx) error {
@@ -120,9 +127,7 @@ func (s *Store) WebAuthnHandle(person string) ([]byte, error) {
 		if h != nil {
 			return nil
 		}
-		b := make([]byte, 16)
-		_, _ = rand.Read(b)
-		h = []byte(hex.EncodeToString(b))
+		h = NewWebAuthnHandle()
 		_, err := tx.Exec(`UPDATE people SET webauthn_handle = ? WHERE key = ?`, h, person)
 		return err
 	})

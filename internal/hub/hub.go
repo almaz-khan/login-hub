@@ -208,6 +208,12 @@ func (a *Server) route(path, method string) (http.HandlerFunc, string) {
 		methods = m{"POST": a.enrollOptions}
 	case "/enroll/verify":
 		methods = m{"POST": a.enrollVerify}
+	case "/register":
+		methods = m{"GET": a.registerPage, "POST": a.register}
+	case "/register/options":
+		methods = m{"POST": a.registerOptions}
+	case "/register/verify":
+		methods = m{"POST": a.registerVerify}
 	default:
 		if path == "/admin" || strings.HasPrefix(path, "/admin/") {
 			methods = m{"GET": a.adminUI, "HEAD": a.adminUI}

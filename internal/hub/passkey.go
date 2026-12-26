@@ -74,11 +74,17 @@ func (a *Server) passkeyPage(w http.ResponseWriter, r *http.Request) {
 	pageScript(w, http.StatusOK, pagePasskey(next))
 }
 
-// sameOrigin: a request the hub's own page made (Sec-Fetch-Site, or Origin from older browsers),
-// with a JSON body, so no form on another site can drive it
-func (a *Server) sameOrigin(r *http.Request) bool {
+// fromHub: a POST from the hub's own page (not merely the same site: every app on *.almaz.dev is
+// «same-site»). Sec-Fetch-Site is set by the browser and can't be faked by a page; browsers without
+// it send Origin.
+func (a *Server) fromHub(r *http.Request) bool {
 	site, origin := r.Header.Get("Sec-Fetch-Site"), r.Header.Get("Origin")
-	return (site == "same-origin" || site == "" && origin == a.issuer) && r.Header.Get("Content-Type") == "application/json"
+	return site == "same-origin" || site == "" && origin == a.issuer
+}
+
+// sameOrigin: fromHub, with a JSON body, so no form can drive it
+func (a *Server) sameOrigin(r *http.Request) bool {
+	return a.fromHub(r) && r.Header.Get("Content-Type") == "application/json"
 }
 
 func jsonOut(w http.ResponseWriter, status int, v any) {

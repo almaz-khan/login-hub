@@ -24,11 +24,12 @@ func (e *UserError) Error() string { return e.Msg }
 func refuse(format string, args ...any) error { return &UserError{Msg: fmt.Sprintf(format, args...)} }
 
 type State struct {
-	Me     string        `json:"me"`
-	Notify string        `json:"notify"`
-	People []StatePerson `json:"people"`
-	Groups []StateGroup  `json:"groups"`
-	Apps   []StateApp    `json:"apps"`
+	Me      string        `json:"me"`
+	Notify  string        `json:"notify"`
+	People  []StatePerson `json:"people"`
+	Groups  []StateGroup  `json:"groups"`
+	Apps    []StateApp    `json:"apps"`
+	Invites []Invite      `json:"invites"` // registration links not used yet
 }
 
 type StatePerson struct {
@@ -85,6 +86,10 @@ func (s *Store) State() (*State, error) {
 	st := &State{People: []StatePerson{}, Groups: []StateGroup{}, Apps: []StateApp{}}
 	_ = s.db.QueryRow(`SELECT value FROM settings WHERE key = 'notify'`).Scan(&st.Notify)
 
+	var err error
+	if st.Invites, err = s.invites(); err != nil {
+		return nil, err
+	}
 	people, err := s.people()
 	if err != nil {
 		return nil, err

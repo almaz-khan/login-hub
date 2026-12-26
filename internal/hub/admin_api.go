@@ -11,6 +11,8 @@ package hub
 //	DELETE /admin/api/people/{key}
 //	POST   /admin/api/people/{key}/enroll     → {link}: a passkey link, single use, 24 h
 //	DELETE /admin/api/passkeys/{id}
+//	POST   /admin/api/invites                 {groups, days} → {link}: a registration link, single use
+//	DELETE /admin/api/invites/{id}
 //	POST   /admin/api/groups                  {name}
 //	PUT    /admin/api/groups/{name}/members   {members: [...]}
 //	DELETE /admin/api/groups/{name}
@@ -27,6 +29,7 @@ import (
 	"io"
 	"net/http"
 	"strconv"
+	"time"
 
 	"hub/internal/store"
 )
@@ -94,6 +97,32 @@ func (a *Server) apiRoutes() http.Handler {
 			return nil, refuse("No such passkey")
 		}
 		return nil, a.store.DeletePasskeyChecked(id, admin.Key, a.cfg.Admin)
+	})
+
+	h("POST /admin/api/invites", func(r *http.Request, admin *store.Person) (any, error) {
+		var in struct {
+			Groups []string `json:"groups"`
+			Days   int      `json:"days"`
+		}
+		if err := readJSON(r, &in); err != nil {
+			return nil, err
+		}
+		if in.Days < 1 || in.Days > maxInviteDays {
+			return nil, refuse("A registration link works for 1 to %d days", maxInviteDays)
+		}
+		ttl := time.Duration(in.Days) * 24 * time.Hour
+		token, err := a.store.CreateInvite(in.Groups, admin.Key, ttl)
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{"link": a.issuer + registerURL(token), "expires": a.now().Add(ttl).Unix()}, nil
+	})
+	h("DELETE /admin/api/invites/{id}", func(r *http.Request, admin *store.Person) (any, error) {
+		hash, err := b64.DecodeString(r.PathValue("id"))
+		if err != nil {
+			return nil, refuse("No such link")
+		}
+		return nil, a.store.DeleteInvite(hash, admin.Key)
 	})
 
 	h("POST /admin/api/groups", func(r *http.Request, admin *store.Person) (any, error) {

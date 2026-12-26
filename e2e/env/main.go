@@ -48,11 +48,12 @@ const (
 	botToken = "e2e:BOT"
 )
 
-// people the fake Telegram can log in as; Dave is a Telegram account the hub doesn't know
+// people the fake Telegram can log in as; Dave and Faina are Telegram accounts the hub doesn't know
 var accounts = []struct{ ID, Name, Username string }{
 	{"111", "Alice Telegram", "alice"},
 	{"222", "Bob Telegram", "bob"},
 	{"444", "Dave Telegram", "dave"},
+	{"555", "Фаина Telegram", "faina"},
 }
 
 type stubApp struct {

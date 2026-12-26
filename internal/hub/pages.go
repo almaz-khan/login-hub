@@ -54,7 +54,7 @@ func csp(formAction string) string {
 func page(w http.ResponseWriter, status int, body string) { pageCSP(w, status, body, "") }
 
 // passkeyJS: the only script the hub serves, inline and allowed by its hash: the login (#pk) and
-// adding a passkey (#enroll). It asks the browser and posts the answer back; base64url ↔ bytes by
+// making a passkey (#enroll, #register). It asks the browser and posts the answer back; base64url ↔ bytes by
 // hand, since the JSON helpers (parseRequestOptionsFromJSON, toJSON) aren't in every browser yet.
 const passkeyJS = `const d=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)).buffer;
 const u=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -65,10 +65,11 @@ run($('pk'),async()=>{const o=await post('/login/passkey/options',{});const p=o.
 const c=await navigator.credentials.get({publicKey:p});const r=c.response;
 const j=await post('/login/passkey/verify',{challenge:o.challenge,next:$('pk').dataset.next,credential:{id:c.id,rawId:u(c.rawId),type:c.type,response:{clientDataJSON:u(r.clientDataJSON),authenticatorData:u(r.authenticatorData),signature:u(r.signature),userHandle:r.userHandle?u(r.userHandle):null},clientExtensionResults:c.getClientExtensionResults()}});
 location.assign(j.next)});
-run($('enroll'),async()=>{const o=await post('/enroll/options',{token:$('enroll').dataset.token});const p=o.options.publicKey;p.challenge=d(p.challenge);p.user.id=d(p.user.id);(p.excludeCredentials||[]).forEach(c=>c.id=d(c.id));
+const create=async(path,body)=>{const o=await post(path+'/options',body);const p=o.options.publicKey;p.challenge=d(p.challenge);p.user.id=d(p.user.id);(p.excludeCredentials||[]).forEach(c=>c.id=d(c.id));
 const c=await navigator.credentials.create({publicKey:p});const r=c.response;
-await post('/enroll/verify',{challenge:o.challenge,label:$('label').value,credential:{id:c.id,rawId:u(c.rawId),type:c.type,response:{clientDataJSON:u(r.clientDataJSON),attestationObject:u(r.attestationObject),transports:r.getTransports?r.getTransports():[]},clientExtensionResults:c.getClientExtensionResults()}});
-$('form').hidden=true;$('done').hidden=false});`
+await post(path+'/verify',{challenge:o.challenge,label:$('label')?$('label').value:'',credential:{id:c.id,rawId:u(c.rawId),type:c.type,response:{clientDataJSON:u(r.clientDataJSON),attestationObject:u(r.attestationObject),transports:r.getTransports?r.getTransports():[]},clientExtensionResults:c.getClientExtensionResults()}})};
+run($('enroll'),async()=>{await create('/enroll',{token:$('enroll').dataset.token});$('form').hidden=true;$('done').hidden=false});
+run($('register'),async()=>{await create('/register',{token:$('register').dataset.token,name:$('name').value});location.reload()});`
 
 var passkeyCSP = fmt.Sprintf("default-src 'none'; style-src '%s'; script-src '%s'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'", cssHash, hash(passkeyJS))
 
@@ -240,6 +241,61 @@ func pageEnroll(p *store.Person, token string) string {
 </div>
 <div id="done" hidden><p>Done: the passkey is saved, and you're already signed in with it on this device.</p><a class="btn alt" href="/">Home</a></div>
 <script>`+passkeyJS+`</script>`)
+}
+
+var pageInviteUsed = layout("Link doesn't work", `<h1>This link doesn't work</h1>
+<p>A registration link works once and for a limited time. This one was already used or has expired: ask for a new one.</p>`)
+
+// pageRegister: a working registration link, for someone the hub knows nothing about yet (served
+// with pageScript)
+func pageRegister(token string, telegram, passkey bool) string {
+	var b strings.Builder
+	b.WriteString(`<h1>Register</h1>
+<p>One sign-in for every site you're invited to. You only do this once.</p>
+`)
+	if telegram {
+		b.WriteString(loginButton("telegram", "Register with Telegram", registerURL(token), false))
+	}
+	if telegram && passkey {
+		b.WriteString(`
+<p class="note">Or without Telegram, with a passkey: Face ID, a fingerprint or the device passcode.</p>`)
+	} else if passkey {
+		b.WriteString(`<p>You'll sign in with a passkey: Face ID, a fingerprint or the device passcode.</p>`)
+	}
+	if passkey {
+		class := "btn"
+		if telegram {
+			class += " alt"
+		}
+		b.WriteString(`
+<label>Your name<input id="name" maxlength="60" autocomplete="name"></label>
+<button class="` + class + `" type="button" id="register" data-token="` + e(token) + `">Register with a passkey</button>`)
+	}
+	b.WriteString(`
+<p class="note" id="msg" role="status" aria-live="polite"></p>
+<script>` + passkeyJS + `</script>`)
+	return layout("Register", b.String())
+}
+
+// pageRegisterTelegram: the last step, once Telegram has said who it is
+func pageRegisterTelegram(id identity, token string) string {
+	name := or(cleanName(id.tg.Name), id.tg.Username)
+	return layout("Register", `<h1>Register</h1>
+<p>With the Telegram account `+account(id)+`.</p>
+<form class="stack" method="post" action="/register"><input type="hidden" name="t" value="`+e(token)+`">
+<label>Your name<input name="name" maxlength="60" required autocomplete="name" value="`+e(name)+`"></label>
+<button class="btn" type="submit">Register</button></form>
+`+loginButton("telegram", methodOther["telegram"], registerURL(token), true))
+}
+
+func pageRegistered(id identity) string {
+	more := ""
+	if id.pk == nil {
+		more = `<a class="btn alt" href="/enroll">Add a passkey on this device</a>`
+	}
+	return layout("Registered", `<h1>You're registered</h1>
+<p>As `+account(id)+`, with `+methodsText(id.methods())+`. Go to the site you were invited to and sign in: sites you have access to open by themselves.</p>
+`+more)
 }
 
 // pageAdminLogin: the admin UI asks for a passkey, right here (served with pageScript); Telegram

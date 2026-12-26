@@ -112,19 +112,7 @@ func (a *Server) enrollOptions(w http.ResponseWriter, r *http.Request) {
 		jsonError(w, http.StatusInternalServerError, "Couldn't start")
 		return
 	}
-	exclude := make([]protocol.CredentialDescriptor, 0, len(u.creds))
-	for _, c := range u.creds {
-		exclude = append(exclude, c.Descriptor())
-	}
-	options, session, err := a.wa.BeginRegistration(u,
-		webauthn.WithResidentKeyRequirement(protocol.ResidentKeyRequirementRequired),
-		webauthn.WithAuthenticatorSelection(protocol.AuthenticatorSelection{
-			ResidentKey:      protocol.ResidentKeyRequirementRequired,
-			UserVerification: protocol.VerificationRequired,
-		}),
-		webauthn.WithConveyancePreference(protocol.PreferNoAttestation),
-		webauthn.WithExclusions(exclude),
-	)
+	options, session, err := a.beginPasskey(u)
 	if err != nil {
 		a.log.Printf("enroll options: %v", err)
 		jsonError(w, http.StatusInternalServerError, "Couldn't start")
@@ -141,6 +129,40 @@ func (a *Server) enrollOptions(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	jsonOut(w, http.StatusOK, map[string]any{"challenge": id, "options": options})
+}
+
+// beginPasskey: what the browser needs to make a passkey for u
+func (a *Server) beginPasskey(u *waUser) (*protocol.CredentialCreation, *webauthn.SessionData, error) {
+	exclude := make([]protocol.CredentialDescriptor, 0, len(u.creds))
+	for _, c := range u.creds {
+		exclude = append(exclude, c.Descriptor())
+	}
+	return a.wa.BeginRegistration(u,
+		webauthn.WithResidentKeyRequirement(protocol.ResidentKeyRequirementRequired),
+		webauthn.WithAuthenticatorSelection(protocol.AuthenticatorSelection{
+			ResidentKey:      protocol.ResidentKeyRequirementRequired,
+			UserVerification: protocol.VerificationRequired,
+		}),
+		webauthn.WithConveyancePreference(protocol.PreferNoAttestation),
+		webauthn.WithExclusions(exclude),
+	)
+}
+
+// finishPasskey: the credential the browser made for u, checked; nil after answering with the refusal
+func (a *Server) finishPasskey(w http.ResponseWriter, key string, u *waUser, session webauthn.SessionData, raw []byte) *webauthn.Credential {
+	parsed, err := protocol.ParseCredentialCreationResponseBytes(raw)
+	if err != nil {
+		a.log.Printf("enroll failed: %s: parse: %v", key, err)
+		jsonError(w, http.StatusBadRequest, "Couldn't read the passkey's answer")
+		return nil
+	}
+	cred, err := a.wa.CreateCredential(u, session, parsed)
+	if err != nil {
+		a.log.Printf("enroll failed: %s: %s", key, describe(err))
+		jsonError(w, http.StatusForbidden, "The passkey couldn't be verified")
+		return nil
+	}
+	return cred
 }
 
 func (a *Server) enrollVerify(w http.ResponseWriter, r *http.Request) {
@@ -185,16 +207,8 @@ func (a *Server) enrollVerify(w http.ResponseWriter, r *http.Request) {
 		jsonError(w, http.StatusInternalServerError, "Couldn't save it")
 		return
 	}
-	parsed, err := protocol.ParseCredentialCreationResponseBytes(in.Credential)
-	if err != nil {
-		a.log.Printf("enroll failed: %s: parse: %v", p.Key, err)
-		jsonError(w, http.StatusBadRequest, "Couldn't read the passkey's answer")
-		return
-	}
-	cred, err := a.wa.CreateCredential(u, ch.Session, parsed)
-	if err != nil {
-		a.log.Printf("enroll failed: %s: %s", p.Key, describe(err))
-		jsonError(w, http.StatusForbidden, "The passkey couldn't be verified")
+	cred := a.finishPasskey(w, p.Key, u, ch.Session, in.Credential)
+	if cred == nil {
 		return
 	}
 	label := cleanLabel(in.Label)
@@ -230,10 +244,13 @@ func (a *Server) enrollVerify(w http.ResponseWriter, r *http.Request) {
 }
 
 // cleanLabel: the device name, trimmed to something a list can show
-func cleanLabel(s string) string {
+func cleanLabel(s string) string { return or(cleanText(s, maxLabelRunes), "Passkey") }
+
+// cleanText: one line of at most maxRunes characters
+func cleanText(s string, maxRunes int) string {
 	s = strings.Join(strings.Fields(strings.ToValidUTF8(s, "")), " ")
-	if utf8.RuneCountInString(s) > maxLabelRunes {
-		s = string([]rune(s)[:maxLabelRunes])
+	if utf8.RuneCountInString(s) > maxRunes {
+		s = strings.TrimSpace(string([]rune(s)[:maxRunes]))
 	}
-	return or(s, "Passkey")
+	return s
 }

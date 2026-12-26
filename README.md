@@ -30,8 +30,9 @@ Railway volume. The seed for a new database is `private/seed.json` (gitignored).
 | `GET /logout` | "Sign out everywhere?"; takes `client_id`, `post_logout_redirect_uri` (listed for that app) and `state` |
 | `POST /logout` | Same-origin only (not same-site: every `*.almaz.dev` app is same-site); ends the hub session |
 | `GET /enroll[?t=…]`, `POST /enroll/options`, `POST /enroll/verify` | Adding a passkey: with an admin's link (single use, 24 h) or while logged in (see "Give someone a passkey"). Same-origin JSON only |
+| `GET /register?t=…`, `POST /register`, `POST /register/options`, `POST /register/verify` | Registering with an admin's link (single use, 1 to 30 days), with Telegram or a passkey. Without a working link there is no registration (see "Let someone register") |
 | `GET /admin/…` | The admin UI (SvelteKit, embedded). Admin only, assets included |
-| `/admin/api/…` | Its JSON API: people, groups, apps and their secrets, access, notify, passkey links and removal, the audit log. Admin only, same-origin, JSON |
+| `/admin/api/…` | Its JSON API: people, groups, apps and their secrets, access, notify, registration links, passkey links and removal, the audit log. Admin only, same-origin, JSON |
 | `GET /admin/backup` | A consistent copy of the database: the admin (`HUB_ADMIN`) logged in, or `Authorization: Bearer $HUB_BACKUP_TOKEN` |
 | `GET /healthz` | `200 ok`, or `503` when anything is missing or broken, so Railway never switches to a hub that would serve nothing |
 
@@ -97,6 +98,7 @@ can be added later in the admin UI.
 | `passkeys` | Credential id, go-webauthn's credential JSON (public key, flags, counter), person, label, `last_used_at` |
 | `challenges` | WebAuthn challenges: single use, 5 minutes |
 | `enrollments` | Passkey links: only the token's hash, the person, who made it, expiry, when used |
+| `invites`, `invite_groups` | Registration links not used yet: only the token's hash, the groups they give, expiry |
 | `groups`, `group_members` | Groups of people; deleting a person or renaming a group cascades |
 | `apps`, `app_urls` | Client id, name, `secret_sha256`, login methods; exact redirect and logout URLs |
 | `app_access` | A person or a group per row, never both |
@@ -171,13 +173,27 @@ re-enrolling every passkey.
 
 `https://login.almaz.dev/admin`, for the `HUB_ADMIN` person logged in **with a passkey**: Telegram
 alone never opens it, and the page offers only "Sign in with a passkey", which asks for the passkey right there.
-Four pages: **People** (people, their groups, apps and passkeys, passkey links, who the bot messages),
+Four pages: **People** (people, their groups, apps and passkeys, registration and passkey links, who the bot messages),
 **Groups**, **Apps** (URLs, login methods, access; a new or rotated client secret is shown once),
 **Audit log**. Every change is checked like the seed and audited. The admin can't
 delete themselves or their own last passkey.
 
 Its CSP header comes from the hub: `script-src 'self'` plus the hash of SvelteKit's one inline
 bootstrap script, `style-src 'self'`, `connect-src 'self'`. Nothing in the UI may set inline styles.
+
+### Let someone register
+
+1. In the admin UI, **People** → "Registration link": pick the groups they should join and how long the
+   link works (1, 7 or 30 days), then "Make link". It is shown once; only its hash is stored.
+2. Send it. It registers one person; opening it, or a chat app's preview of it, doesn't use it up.
+3. They press "Register with Telegram", or type their name and make a passkey, and are in the hub, signed
+   in, with whatever the link's groups can open. The bot tells the notify person.
+
+Without groups they are in the hub but can't open anything yet. Unused links are listed there too and can
+be deleted. A passkey isn't offered when an app of those groups takes only Telegram, and the other way round.
+The person key is made from their name plus random digits, so nobody can get the key (and with it the
+app data) of someone else. The link is for new people: someone already in the hub only sees that they're
+registered, and it stays unused.
 
 ### Give someone a passkey
 
@@ -300,5 +316,6 @@ for passkeys, and fail on any CSP violation or page error:
 - a passkey-only app without a passkey; adding one; then that app opening silently;
 - logout everywhere; the chooser; passkey login; step-up to Telegram;
 - the admin UI: people, a passkey link, a new person, a refused edit, groups, apps, the audit log;
+- registration by link, with Telegram and with a passkey, each link used once;
 - enrollment by link on another device, used once; Bob let in by a group change; an unknown
   Telegram account refused.

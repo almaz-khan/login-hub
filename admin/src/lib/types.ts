@@ -26,7 +26,10 @@ export type App = {
 	created: number;
 };
 
-export type State = { me: string; notify: string; people: Person[]; groups: Group[]; apps: App[] };
+// A registration link nobody has used yet; the link itself is shown only when it's made
+export type Invite = { id: string; groups: string[]; created: number; expires: number };
+
+export type State = { me: string; notify: string; people: Person[]; groups: Group[]; apps: App[]; invites: Invite[] };
 
 export type AuditEntry = { id: number; at: number; actor: string; action: string; detail: string };
 

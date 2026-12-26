@@ -61,14 +61,10 @@ func (a *Server) logoutPage(w http.ResponseWriter, r *http.Request) {
 	pageCSP(w, http.StatusOK, pageLogout(id, t), formActionFor(t.back))
 }
 
-// logout: a POST from the hub's own page only (not merely the same site: every app on
-// *.almaz.dev is «same-site»), so a link or form elsewhere can't log anyone out
+// logout: a POST from the hub's own page only, so a link or form elsewhere can't log anyone out
 func (a *Server) logout(w http.ResponseWriter, r *http.Request) {
-	origin, site := r.Header.Get("Origin"), r.Header.Get("Sec-Fetch-Site")
-	// Sec-Fetch-Site is set by the browser and can't be faked by a page; browsers without it send Origin
-	same := site == "same-origin" || site == "" && origin == a.issuer
-	if !same {
-		a.log.Printf("logout refused: origin %q, fetch site %q", origin, site)
+	if !a.fromHub(r) {
+		a.log.Printf("logout refused: origin %q, fetch site %q", r.Header.Get("Origin"), r.Header.Get("Sec-Fetch-Site"))
 		text(w, http.StatusForbidden, "Signing out works only from the sign-in page")
 		return
 	}
