@@ -228,8 +228,7 @@ admin's: that one starts from the link in the log). To remove a lost device's pa
 ### Give or take access
 
 A change in the database applies at the hub's next `/authorize`, no deploy. Each app re-checks on
-its own schedule (Running Club: a page load more than 24 h after the last approval). Running Club
-also keeps its own `members.json` as a second check.
+its own schedule (Running Club: a page load more than 24 h after the last approval).
 
 ### Rotate the signing key
 
