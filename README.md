@@ -53,7 +53,7 @@ valid 180 days), and `/authorize` lets someone through silently only with a proo
 
 ### Passkeys
 
-go-webauthn with p2pvc's rules: discoverable credentials, user verification required, RP ID =
+go-webauthn with Call's rules: discoverable credentials, user verification required, RP ID =
 the hub's host (one passkey works for every app). Who logs in is decided by the credential id and
 its signature; the user handle isn't signed and some password managers alter it, so it is only
 logged. A passkey removed from the database ends its proof in every session at once.

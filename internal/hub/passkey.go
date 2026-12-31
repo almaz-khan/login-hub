@@ -1,6 +1,6 @@
 package hub
 
-// The passkey login, with p2pvc's rules: discoverable credentials, user verification required,
+// The passkey login, with Call's rules: discoverable credentials, user verification required,
 // and who logs in is decided by the credential id and its signature alone. The user handle the
 // authenticator returns isn't signed and some password managers (NordPass) alter it, so it is
 // only compared and logged. The RP ID is the hub's host: one passkey works for every app.

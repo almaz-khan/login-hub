@@ -26,10 +26,10 @@ client of the hub.
   so it must not change if the Railway service is ever recreated.
 - **Built, not bought.** Keycloak, Authentik and Zitadel need Postgres and hundreds of MB of RAM,
   and Telegram isn't a standard login source for them. The hub is a ~15 MB Go binary on a
-  `FROM scratch` image, reusing Running Club's tested Telegram login and p2pvc's passkey rules.
+  `FROM scratch` image, reusing Running Club's tested Telegram login and Call's passkey rules.
 - **SQLite, not a config file.** An admin UI is planned, and the data is relational (people ↔
   groups ↔ apps, passkeys per person). SQLite gives foreign keys, cascades and transactions for
-  free; `modernc.org/sqlite` is pure Go (no CGO), as in p2pvc and subdrop.
+  free; `modernc.org/sqlite` is pure Go (no CGO), as in Call and Learn.
 
 ## Data
 
@@ -139,13 +139,13 @@ Rules that matter:
 
 ## Passkeys (phase 3)
 
-- `go-webauthn/webauthn`, as in p2pvc. RP ID `login.almaz.dev`, exact origin check.
+- `go-webauthn/webauthn`, as in Call. RP ID `login.almaz.dev`, exact origin check.
 - Discoverable credentials, user verification required. The person is found by credential id plus
   signature, never by the unsigned user handle (password managers like NordPass alter it).
 - Challenges are stored in the database, single use (taking one deletes it) and valid 5 minutes,
   so a captured answer can't be replayed. At most 1000 are live at once.
 - One passkey works for every app, because the login always happens at the hub. Passkeys from
-  p2pvc or subdrop are bound to their own hosts and can't be reused.
+  Call or Learn are bound to their own hosts and can't be reused.
 - The sign counter is stored but not enforced: synced passkeys (iCloud, Google) always report 0.
 - The passkey pages need one small script (`navigator.credentials`), allowed by its hash in the
   CSP. Every other page stays script-free.
@@ -165,7 +165,7 @@ Removing a passkey: for now `/admin`, a server-rendered page listing people and 
 ## Admin UI (last phase)
 
 - **SvelteKit** (`adapter-static`), built into the Go binary with `embed` and served at `/admin`,
-  as in p2pvc. **Go** serves a JSON API at `/admin/api/…`.
+  as in Call. **Go** serves a JSON API at `/admin/api/…`.
 - Only for the admin (`HUB_ADMIN`), with a hub session; assets too. Every API call needs a
   same-origin request (Sec-Fetch-Site / Origin) and a JSON body for writes; changes run in one
   transaction, are validated like the seed, and are written to `audit`. The admin can't delete
@@ -271,8 +271,8 @@ Each has a default I'll use unless you say otherwise.
    neutral one (for example «Almaz Login») would read better there.
 2. **Removal window:** 24 h for page loads, 7 days for files.
 3. **Running Club's own `members.json` check:** keep it.
-4. **Other apps and who gets them:** brochat-wrapped (needs a git repo first); p2pvc as an extra
-   sign-in next to its own passkeys; subdrop stays as it is.
+4. **Other apps and who gets them:** brochat-wrapped (needs a git repo first); Call as an extra
+   sign-in next to its own passkeys; Learn stays as it is.
 5. **Requiring two methods for one app (2FA):** not planned; a later `telegram+passkey` method.
 
 ## Not in this plan

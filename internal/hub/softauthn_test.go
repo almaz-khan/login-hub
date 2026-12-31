@@ -15,7 +15,7 @@ import (
 )
 
 // softAuthenticator is a software passkey: a real P-256 key producing real
-// signatures, so tests exercise go-webauthn's verification end to end (ported from p2pvc)
+// signatures, so tests exercise go-webauthn's verification end to end (ported from Call)
 // instead of mocking it (as the budget app's tests/helpers/authenticator.ts).
 type softAuthenticator struct {
 	origin  string
